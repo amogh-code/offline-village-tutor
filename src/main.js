@@ -156,7 +156,7 @@ function begin() {
   on($('again'), 'click', function () { var r = rng(Date.now()), p, y; do { p = r.int(0, PLACES.length - 1); y = r.int(FIRST, LAST); } while (!rainOf(p, y)); game.begin(p, y); });
   on($('hush'), 'click', function () { sound(snd.muted()); }); on($('say'), 'click', function () { snd.say(game.question(), VOICE[lang()]); });
   on(document, 'keydown', function (e) {
-    var k = e.key, m = game.where(); if (e.ctrlKey || e.metaKey || e.altKey) return; if (!$('how').hidden) { if (k === 'Escape') location.hash = ''; return; } if (!$('start').hidden) { if (k === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); $('begin').click(); } return; }
+    var k = e.key, m = game.where(); if (e.ctrlKey || e.metaKey || e.altKey) return; if (!$('how').hidden) { if (k === 'Escape') location.hash = ''; return; } if (!$('start').hidden) { if (k === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); $('begin').click(); } else if (k === 'Escape') $('skip').click(); return; }
     if (m === 'hero') { if ((k === 'Enter' || k === ' ') && (e.target === $('stage') || e.target === document.body)) { e.preventDefault(); snd.wake(); if (hero.H.done) $('go').click(); else game.auto(); } return; }
     if (m === 'end') { if (k === 'Escape') game.leave(); return; }
     if (k === 'Backspace') { e.preventDefault(); game.key('back'); } else if (/^[0-9]$/.test(k)) { var q = document.querySelector('#pick:not([hidden])'); game.key(k); } else if (k === '/' || k === '-') { e.preventDefault(); game.key(k); } else if (k === '*' || k === '#') game.key(k === '#' ? '-' : '/'); else if (k === 'Escape') out(); else if (k === 'm' || k === 'M') sound(snd.muted());
