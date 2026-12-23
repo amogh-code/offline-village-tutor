@@ -1,0 +1,115 @@
+{
+  "title": "The Village Quilt",
+  "words": "Village quilt",
+  "what": [
+    "Learn everyday maths by sewing a village year.",
+    "Twelve cloth patches, one for each month. Sow a field, fence a goat, share the grain, work out a loan. Your number happens first: a short thread leaves a gap, and the goat walks out. Then it shows how you got there.",
+    "It is for anyone who can do sums in a market but not on a blackboard, or the other way round. It fits in one small file and needs no internet."
+  ],
+  "pictures": [
+    {
+      "src": "https://amogh-code.github.io/offline-village-tutor/shots/card.jpg",
+      "say": "Pull the thread and a village appears"
+    },
+    {
+      "src": "https://amogh-code.github.io/offline-village-tutor/shots/gap.jpg",
+      "say": "Too little thread, and the goat walks out"
+    },
+    {
+      "src": "https://amogh-code.github.io/offline-village-tutor/shots/reader.jpg",
+      "say": "Type a wrong answer. It finds the slip"
+    },
+    {
+      "src": "https://amogh-code.github.io/offline-village-tutor/shots/rain.jpg",
+      "say": "Rain that really fell in 1972"
+    },
+    {
+      "src": "https://amogh-code.github.io/offline-village-tutor/shots/dance.jpg",
+      "say": "Everyone calls three more"
+    },
+    {
+      "src": "https://amogh-code.github.io/offline-village-tutor/shots/quilt.jpg",
+      "say": "The quilt you keep"
+    }
+  ],
+  "use": [
+    "Press Start and pull the thread across the cloth.",
+    "Pick a seed, then answer two sums in each patch. On a laptop, just type.",
+    "Get one wrong on purpose and watch what your number does.",
+    "At the end, keep your quilt as a picture.",
+    "Pick another place and year of rain, or take the whole thing away as one file."
+  ],
+  "built": [
+    "Every wrong way of working is a small program. When you miss, they all run, and the one that lands on exactly your number names the slip. The 42 ways of subtracting were checked against the answers recorded for real pupils.",
+    "The next sum is chosen by a thousand imagined learners, spread the way a survey of rural children found them. Each answer sends some home. On imagined learners it lands within half a school year after 24 answers.",
+    "The rain is the real monthly record for 36 parts of India, 4,162 full years. Crops grow or fail on it by a water-balance sum.",
+    "All the cloth, people and animals are drawn in code, stitch by stitch. There are no image files in the page.",
+    "The page is built down to old JavaScript and was played for a full year in a browser from 2017. A phone that cannot keep up gets fewer pixels, not fewer frames."
+  ],
+  "stack": [
+    {
+      "name": "JavaScript",
+      "why": "One file that opens anywhere, even from a memory card"
+    },
+    {
+      "name": "Canvas",
+      "why": "Draws every stitch, so there is nothing to download"
+    },
+    {
+      "name": "Web Audio",
+      "why": "Plucks and drums made on the spot, no sound files"
+    },
+    {
+      "name": "Service worker",
+      "why": "Keeps the page on the phone after the first visit"
+    },
+    {
+      "name": "esbuild, TypeScript and terser",
+      "why": "Turn the code into the older JavaScript that old phones understand"
+    },
+    {
+      "name": "Playwright",
+      "why": "Plays whole years by touch and by keyboard to catch breakage"
+    }
+  ],
+  "research": [
+    {
+      "text": "Monthly rain in 36 parts of India, 1901 to 2017, from the India Meteorological Department. Every rain sum uses it.",
+      "source": "data.gov.in",
+      "url": "https://data.gov.in/resource/sub-divisional-monthly-rainfall-1901-2017"
+    },
+    {
+      "text": "Real pupils' wrong ways of subtracting, with how often each was seen. The mistake reader is built on 42 of them.",
+      "source": "VanLehn, Bugs Are Not Enough",
+      "url": "https://apps.dtic.mil/sti/pdfs/ADA169361.pdf"
+    },
+    {
+      "text": "How many rural children can subtract and divide in each class. It sets the spread of the thousand imagined learners.",
+      "source": "ASER 2024, Table 7",
+      "url": "https://asercentre.org/wp-content/uploads/2022/12/India.pdf"
+    },
+    {
+      "text": "In Delhi, 85 of 100 working children got a market sum right, and only 10 of 100 other children got one just as hard. This is why the sums live in a village.",
+      "source": "MIT News on Banerjee and others, Nature, 2025",
+      "url": "https://news.mit.edu/2025/study-shows-kids-use-different-math-skills-work-vs-school-0205"
+    },
+    {
+      "text": "How much water a crop needs at each stage, and what it loses when it is short.",
+      "source": "FAO Irrigation and Drainage Paper 56",
+      "url": "https://www.fao.org/3/X0490E/X0490E00.HTM"
+    },
+    {
+      "text": "Short farm loans from banks cost 7% a year. The January patch puts this beside a moneylender.",
+      "source": "Reserve Bank of India, 2025-26",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13270&Mode=0"
+    }
+  ],
+  "limits": [
+    "Nobody has tested whether it teaches. No child has used it in a trial.",
+    "The Hindi and Kannada have not been read by a native speaker yet.",
+    "It has not been tried on a real cheap phone, only on a slowed-down copy of one.",
+    "It names the commonest way to reach your number. You may have gone another way.",
+    "The crop sum leaves out canals, soil and pests. Against real harvests its middle score was 0.32, no better than rain alone.",
+    "The rain record stops in 2017."
+  ]
+}
