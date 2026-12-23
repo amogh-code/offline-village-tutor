@@ -15,7 +15,7 @@ Twelve patches, one for each month: sowing, rain, a fence, a well, sharing grain
 ## How it works
 
 - **Your number happens first.** Nine paces of thread do not go round the field, and the goat walks out.
-- **A wrong answer is a clue.** Every known wrong way of working is a small program. They all run, and the one that lands on exactly your number names the slip. The 42 ways of subtracting come from real pupils (VanLehn).
+- **A wrong answer is a clue.** Every known wrong way of working is a small program. They all run, and the one that lands on exactly your number names the slip. The 42 ways of subtracting come from 1,147 real pupils (VanLehn, 1985).
 - **The next sum fits you.** A thousand imagined learners, spread the way ASER 2024 found rural children to be, vote on it. Each answer sends some of them home.
 - **The rain is real.** 36 parts of India, 1901 to 2017, 4,162 full years. Your crop lives or dies on it.
 - **No internet needed.** `village-quilt.html` is one small file. Pass it on by Bluetooth or a memory card.
@@ -44,7 +44,7 @@ node tools/fit.mjs                                              # every patch on
 ## Sources
 
 - Rain: [India Meteorological Department, on data.gov.in](https://data.gov.in/resource/sub-divisional-monthly-rainfall-1901-2017)
-- Wrong ways of subtracting: [VanLehn, Bugs Are Not Enough](https://apps.dtic.mil/sti/pdfs/ADA169361.pdf)
+- Wrong ways of subtracting: [VanLehn, Arithmetic Procedures Are Induced from Examples, 1985](https://apps.dtic.mil/sti/pdfs/ADA169361.pdf)
 - What rural children can do: [ASER 2024](https://asercentre.org/wp-content/uploads/2022/12/India.pdf)
 - Market sums and school sums: [MIT News on Banerjee and others, Nature, 2025](https://news.mit.edu/2025/study-shows-kids-use-different-math-skills-work-vs-school-0205)
 - Crops and water: [FAO paper 56](https://www.fao.org/3/X0490E/X0490E00.HTM)
