@@ -41,9 +41,9 @@ function paintWords() {
   each('#tongues button', function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === lang()); }); toy(); years(); 
 }
 function heading(e) { // a heading cut out of cloth; the words stay there for screen readers
-  var text = t(e.getAttribute('data-t')), w = Math.min(window.innerWidth > 1500 ? 1400 : 1000, window.innerWidth - 28), P = (e.getAttribute('data-px') || '50,84').split(','), px = +P[w < 600 ? 0 : 1] * (window.innerWidth > 1500 && window.innerHeight > 860 ? 1.3 : 1) * (w >= 600 || w > 370 || P[0] > 48 ? 1 : .86) * (e.getAttribute('data-px') && window.innerHeight < 700 && w < 600 ? .8 : 1), m = canvas(4, 4).getContext('2d'), lines = [''], color = e.getAttribute('data-ink'); m.font = '750 ' + px + 'px ' + FONT;
+  var text = t(e.getAttribute('data-t')), w = Math.min(window.innerWidth > 1500 ? 1400 : 1000, window.innerWidth - 28), P = (e.getAttribute('data-px') || '50,84').split(','), indic = lang() === 'kn' ? 1.3 : lang() === 'hi' ? 1.12 : 1.02, px = +P[w < 600 ? 0 : 1] * (lang() === 'kn' ? .74 : 1) * (window.innerWidth > 1500 && window.innerHeight > 860 ? 1.3 : 1) * (w >= 600 || w > 370 || P[0] > 48 ? 1 : .86) * (e.getAttribute('data-px') && window.innerHeight < 700 && w < 600 ? .8 : 1), m = canvas(4, 4).getContext('2d'), lines = [''], color = e.getAttribute('data-ink'); m.font = '700 ' + px + 'px ' + FONT;
   text.split(' ').forEach(function (word) { var i = lines.length - 1, s = lines[i] ? lines[i] + ' ' + word : word; if (lines[i] && m.measureText(s).width > w - px * .4) lines.push(word); else lines[i] = s; });
-  var H = px * (lines.length * 1.02 + .5), c = canvas(w * DPR, H * DPR), x = c.getContext('2d'); x.scale(DPR, DPR); lines.forEach(function (l, i) { letters(x, l, w / 2, px * (.94 + i * 1.02), px, FONT, color, { align: 'center', print: i % 2 ? 'dots' : 'buti', ink: .4 }, DPR); });
+  var H = px * (lines.length * indic + .5), c = canvas(w * DPR, H * DPR), x = c.getContext('2d'); x.scale(DPR, DPR); lines.forEach(function (l, i) { letters(x, l, w / 2, px * (.94 + i * indic), px, FONT, color, { align: 'center', print: i % 2 ? 'dots' : 'buti', ink: .4 }, DPR); });
   c.style.width = w + 'px'; c.setAttribute('aria-hidden', 'true'); e.innerHTML = ''; e.appendChild(make('span', text, 'unseen')); e.appendChild(c);
 }
 function speak(l) { setLang(l); saved('lang', l); paintWords(); game.relang(); }
@@ -74,7 +74,7 @@ function crowd(now) { // the thousand learners, easy sums on the left, hard on t
   var c = $('h2'), W = Math.min(300, window.innerWidth - 60), x, r = rng(3), top = 0; c.width = W * DPR; c.height = W * DPR; c.style.width = c.style.height = W + 'px'; x = c.getContext('2d'); x.scale(W * DPR / 300, W * DPR / 300); x.fillStyle = '#331631'; x.fillRect(0, 0, 300, 300); dots.forEach(function (d) { top = Math.max(top, d.w); });
   dots.forEach(function (d) { var X = 16 + d.t / 8.5 * 268, Y = 18 + r() * 214, a = Math.sqrt(d.w / top); x.globalAlpha = .12 + .88 * a; x.fillStyle = a > .5 ? '#F2B71F' : '#E9A3C4'; x.beginPath(); x.arc(X, Y, 1.1 + 3.1 * a, 0, 7); x.fill(); }); x.globalAlpha = 1; x.fillStyle = '#F4EDDC'; x.font = '700 16px ' + FONT; x.textAlign = 'left'; x.fillText('2 + 3', 14, 270); x.textAlign = 'right'; x.fillText('4x + 9 = 2x + 37', 286, 270); x.textAlign = 'center'; for (i = 0; i < TOLD.length; i++) { x.beginPath(); x.arc(150 + (i - 3) * 16, 288, 5, 0, 7); x.fillStyle = i < st ? (TOLD[i][2] ? '#7FB069' : '#DB1F78') : 'rgba(255,255,255,.25)'; x.fill(); }
 }
-function chits(now) { var L = [35, 30, 79, 34], i = V.calm ? 0 : Math.floor(now / 2.6) % L.length; if (i === chitN) return; chitN = i; each('.chit', function (c) { c.innerHTML = '52 − 27 = <u>' + (c.parentNode.className === 'clue' ? 35 : L[i]) + '</u>'; }); $('hwhy').textContent = explain(readMistake([['sub', 52, 27]], L[i], []), {}) || ''; }
+function chits(now) { var L = [35, 30, 79, 5], i = V.calm ? 0 : Math.floor(now / 2.6) % L.length; if (i === chitN) return; chitN = i; each('.chit', function (c) { c.innerHTML = '52 − 27 = <u>' + (c.parentNode.className === 'clue' ? 35 : L[i]) + '</u>'; }); $('hwhy').textContent = explain(readMistake([['sub', 52, 27]], L[i], []), {}) || ''; }
 function play(ms) {
   var s = !$('start').hidden, h = !$('how').hidden; if (!s && !h) { reel = 0; return; } requestAnimationFrame(play); var now = ms / 1000; chits(now);
   (s ? minis : []).forEach(function (m) { m.draw(now); }); if (h) { var top = $('how').scrollTop, H = window.innerHeight; howMinis.forEach(function (m) { var y = m.cv.offsetTop; if (y < top + H && y + 320 > top) m.draw(now); }); crowd(now); }
@@ -82,7 +82,11 @@ function play(ms) {
 function reels() { if (!reel) { reel = 1; requestAnimationFrame(play); } }
 function cover(id) { $(id).hidden = false; $(id).className = 'over'; $(id).scrollTop = 0; $('tongues').hidden = id === 'how'; document.body.className = (document.body.className.replace(/ ?covered/, '') + ' covered').trim(); game.run_(false); reels(); }
 function uncover(id, then) { var e = $(id); e.className = 'over gone'; e.scrollTop = 0; $('tongues').hidden = false; setTimeout(function () { e.hidden = true; if ($('start').hidden && $('how').hidden) { document.body.className = document.body.className.replace(/ ?covered/, '').trim(); game.run_(true); } if (then) then(); }, V.calm ? 0 : 620); if (id === 'start') { document.body.className = document.body.className.replace(/ ?covered/, '').trim(); game.run_(true); } }
-function peek(e) { if (window.Amogh && Amogh.tuck) Amogh.tuck(e.scrollTop > 40 && e.scrollTop < e.scrollHeight - e.clientHeight - 40); }
+function sign() { // the shared mark may arrive after play has begun, and browsers before 2018 need plainer rules for it
+  var h = document.getElementById('amogh-signature'), c; if (!h || !window.Amogh) return; if (game.where() !== 'hero') Amogh.tuck(true);
+  if (h.shadowRoot && !(window.CSS && CSS.supports && CSS.supports('left', 'env(x,0px)'))) { c = document.createElement('style'); c.textContent = '.spot{left:18px;bottom:18px}.credit{left:54px;bottom:31px}.tucked .credit{opacity:0;visibility:hidden}'; h.shadowRoot.appendChild(c); window.dispatchEvent(new Event('resize')); }
+}
+function peek(e) { if (window.Amogh && Amogh.tuck && game.where() === 'hero') Amogh.tuck(e.scrollTop > 40 && e.scrollTop < e.scrollHeight - e.clientHeight - 40); }
 function route() { if (location.hash === '#how') { if ($('how').hidden) cover('how'); } else if (!$('how').hidden) uncover('how'); }
 
 // ---- the mistake toy ----
@@ -140,9 +144,9 @@ function begin() {
   var L = saved('lang') || (/^hi/.test(navigator.language) ? 'hi' : /^kn/.test(navigator.language) ? 'kn' : 'en'); setLang(L);
   var hush = make('button', $('hush').innerHTML, 'round hush'); on(hush, 'click', function () { sound(snd.muted()); }); $('hush').className = 'round hush'; $('tongues').appendChild(hush); LANGS.forEach(function (l) { var b = make('button', l[1]); b.setAttribute('data-l', l[0]); b.setAttribute('aria-label', l[2]); b.lang = l[0]; on(b, 'click', function () { snd.wake(); snd.press(); speak(l[0]); }); $('tongues').appendChild(b); });
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok', '/', '-'].forEach(function (k) {
-    var b = make('button', k === 'back' ? '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg>' : k === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M4 13l5 6L20 6"/></svg>' : k === '-' ? '−' : k, k === 'ok' ? 'ok' : k === '/' || k === '-' ? 'half' : ''); b.type = 'button';
-    if (k === '/') b.id = 'k-slash'; if (k === '-') b.id = 'k-minus'; b.setAttribute('aria-label', k === 'ok' ? 'OK' : k); on(b, 'click', function () { snd.wake(); game.key(k); }); $('keys').appendChild(b); });
-  $('keys').insertBefore($('k-slash'), $('keys').firstChild); $('keys').insertBefore($('k-minus'), $('keys').firstChild);
+    var b = make('button', k === 'back' ? '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg>' : k === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M4 13l5 6L20 6"/></svg>' : k === '-' ? '−' : k, (k === 'ok' ? 'ok ' : '') + (k > 0 && k < 10 ? '' : 'low')); b.type = 'button';
+    if (k === 'back') b.id = 'k-back'; if (k === '/') b.id = 'k-slash'; if (k === '-') b.id = 'k-minus'; b.setAttribute('aria-label', k === 'ok' ? 'OK' : k); on(b, 'click', function () { snd.wake(); game.key(k); }); $('keys').appendChild(b); });
+  ['k-slash', 'k-minus'].forEach(function (k) { $('keys').insertBefore($(k), $('keys').getElementsByTagName('button')[9]); });
   ['sub', 'add', 'mul', 'div'].forEach(function (o) { var b = make('button', SG[o]); b.setAttribute('aria-pressed', o === toyAt.op); b.setAttribute('data-touch', ''); on(b, 'click', function () { snd.wake(); snd.press(); toyAt.op = o; toyAt.i = 0; each('#ops button', function (e) { e.setAttribute('aria-pressed', e === b); }); toy(); }); $('ops').appendChild(b); });
   PLACES.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (p) { var o = make('option', p[0]); o.value = p[1]; $('place').appendChild(o); }); pick.place = PLACES.indexOf('Marathwada') >= 0 ? PLACES.indexOf('Marathwada') : 20;
   each('[data-cloth]', function (s) { var c = s.getAttribute('data-cloth'); s.style.backgroundColor = c; s.style.backgroundImage = 'url(' + quilting(c, DPR, c === '#F4EDDC' ? 'rgba(190,160,110,.35)' : 'rgba(255,255,255,.22)').toDataURL() + ')'; s.style.backgroundSize = '240px 240px'; });
@@ -178,11 +182,13 @@ function begin() {
     document.body.className += ' mouse'; var nc = canvas(48, 40), nx = nc.getContext('2d'); nx.translate(2, 36); nx.rotate(-.7); needle(nx, 42); var url = nc.toDataURL(), css = make('style', '.mouse.playing #stage{cursor:url(' + url + ') 2 36,crosshair}'); document.head.appendChild(css);
     var lx = 0, ly = 0; on($('stage'), 'mousemove', function (e) { var r = $('stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; game.hover(x, y, x - lx, y - ly); lx = x; ly = y; }); on($('stage'), 'mouseleave', game.unhover);
   }
+  if (+saved('cap') >= 1) V.cap = Math.min(2, +saved('cap')); game.loop.onSlow = function (c) { saved('cap', String(c)); };
   sound(saved('sound') === '1'); paintWords(); lay(); hero.reset(false); document.body.setAttribute('data-ready', '1'); cover('start'); if (location.hash === '#how') route(); setTimeout(function () { var l = $('load'); if (l) l.parentNode.removeChild(l); }, 700);
   var late; on(window, 'resize', function () { clearTimeout(late); late = setTimeout(lay, 120); });
   // stop drawing when the quilt is out of sight
   on(window, 'scroll', function () { if (game.where() === 'hero' && $('start').hidden && $('how').hidden) game.run_((window.pageYOffset || 0) < V.h); });
   if (!window.POCKET && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 }
-window.quilt = game;
-if (document.fonts && document.fonts.load) { var go = 0, once = function () { if (!go++) begin(); }; Promise.all([document.fonts.load('700 20px Quilt', 'Aअ'), document.fonts.load('700 20px QuiltK', 'ಅ')]).then(once, once); setTimeout(once, 2500); } else setTimeout(begin, 600);
+window.quilt = game; if (document.readyState === 'complete') sign(); else on(window, 'load', sign); window.onerror = null; // from here on, only a failure of our own should show the sorry note
+function first() { try { begin(); } catch (e) { document.getElementById('load').style.display = 'none'; document.getElementById('oops').hidden = false; if (window.console) console.error(e); } }
+if (document.fonts && document.fonts.load) { var go = 0, once = function () { if (!go++) first(); }; Promise.all([document.fonts.load('700 20px Quilt', 'Aअ'), document.fonts.load('700 20px QuiltK', 'ಅ')]).then(once, once); setTimeout(once, 2500); } else setTimeout(first, 600);

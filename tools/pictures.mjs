@@ -1,0 +1,11 @@
+// Takes the pictures in shots/.   npx http-server -p 8123 .   then   node tools/pictures.mjs
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] }), url = 'http://localhost:8123/index.html';
+async function open(width, height, scale = 1) { const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: scale })).newPage(); await p.goto(url); await p.waitForSelector('body[data-ready]'); await p.waitForTimeout(700); return p; }
+const shot = (p, n) => p.screenshot({ path: `shots/${n}.jpg`, type: 'jpeg', quality: 84 }), say = (p, w) => p.keyboard.type(w, { delay: 40 }).then(() => p.keyboard.press('Enter'));
+let p = await open(1200, 630); await p.click('#begin'); await p.waitForTimeout(900); await p.focus('#stage'); await p.keyboard.press('Enter'); await p.waitForSelector('#go:not([hidden])'); await p.evaluate(() => { document.getElementById('go').style.display = 'none'; document.getElementById('tongues').style.display = 'none'; }); await p.waitForTimeout(500); await shot(p, 'card');
+p = await open(1280, 800); await shot(p, 'start'); await p.click('#skip'); await p.waitForTimeout(3500); await p.evaluate(() => quilt.test('fence', 1)); await p.waitForTimeout(900);
+const n = await p.evaluate(() => quilt.debug().D.job.n); await say(p, String(n.a + n.b || 9)); await p.waitForTimeout(4200); await shot(p, 'gap'); await p.click('#next'); await p.waitForTimeout(900);
+await p.evaluate(() => quilt.test('rain', 2)); await p.waitForTimeout(500); await say(p, await p.evaluate(() => String(quilt.debug().D.job.answer))); await p.waitForTimeout(3600); await shot(p, 'rain');
+await p.evaluate(() => quilt.test('dance', 2)); await p.waitForTimeout(500); await say(p, await p.evaluate(() => String(quilt.debug().D.job.answer))); await p.waitForTimeout(3800); await shot(p, 'dance');
+p = await open(1280, 800); await p.click('#begin'); await p.waitForTimeout(700); await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('wrong').scrollIntoView(); }); await p.fill('#tv', '35'); await p.waitForTimeout(1200); await shot(p, 'reader'); await b.close();

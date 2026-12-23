@@ -4,15 +4,15 @@
 import { canvas, piece, letters, box, thread, run, DYE, light } from './cloth.js';
 import { rng } from './rng.js';
 
-export var V = { w: 0, h: 0, d: 1, ctx: null, cv: null, ox: 0, oy: 0, z: 1, K: 1, now: 0, font: 'Quilt', calm: false };
+export var V = { w: 0, h: 0, d: 1, ctx: null, cv: null, ox: 0, oy: 0, z: 1, K: 1, now: 0, font: 'Quilt', calm: false, cap: 2 };
 var pull = { x: 0, y: 0, dx: 0, dy: 0, vx: 0, vy: 0, tx: 0, ty: 0, on: 0, live: 0 }, store = {}, count = 0;
 
 export function mount(cv) {
-  V.cv = cv; V.ctx = cv.getContext('2d');
+  V.cv = cv; V.ctx = cv.getContext('2d', { alpha: false }) || cv.getContext('2d');
   V.calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 export function size(w, h) {
-  var d = Math.min(window.devicePixelRatio || 1, w * h > 1500000 ? 1.25 : 2);
+  var d = Math.min(window.devicePixelRatio || 1, w * h > 1500000 ? Math.min(1.25, V.cap) : V.cap);
   if (w * d > 2600) d = 2600 / w;
   V.w = w; V.h = h; V.d = d; V.cv.width = Math.round(w * d); V.cv.height = Math.round(h * d);
   V.cv.style.width = w + 'px'; V.cv.style.height = h + 'px';

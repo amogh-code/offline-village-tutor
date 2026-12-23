@@ -1,6 +1,8 @@
-import {PLACES,rainOf,normal,monsoon} from '/home/user/offline-village-tutor/src/rain.js'; import {grow} from '/home/user/offline-village-tutor/src/crop.js'; import fs from 'fs';
-const P=n=>PLACES.indexOf(n); console.log(PLACES.length, rainOf(P('Marathwada'),1972), monsoon(normal(P('Marathwada')))|0);
-const rows=fs.readFileSync('/tmp/data/crop/crop_yield.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(',').map(s=>s.trim()));
+// Holds the crop sum against real harvests.   node tools/check-crops.mjs path/to/crops.csv
+// The table needs these columns: Crop, Crop_Year, Season, State, Area, Production. It is not included here.
+import fs from 'node:fs'; import { PLACES, rainOf, monsoon } from '../src/rain.js'; import { grow } from '../src/crop.js';
+const P = n => PLACES.indexOf(n);
+const rows=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').slice(1).map(l=>l.split(',').map(s=>s.trim()));
 const S={'Maharashtra':['Madhya Maharashtra','Marathwada','Vidarbha'],'Karnataka':['North Interior Karnataka','South Interior Karnataka'],'Gujarat':['Gujarat Region','Saurashtra and Kutch'],'Andhra Pradesh':['Rayalseema','Coastal Andhra Pradesh'],'Telangana':['Telangana'],'Tamil Nadu':['Tamil Nadu'],'Bihar':['Bihar'],'Jharkhand':['Jharkhand'],'Odisha':['Odisha'],'Chhattisgarh':['Chhattisgarh'],'Madhya Pradesh':['West Madhya Pradesh','East Madhya Pradesh'],'Uttar Pradesh':['East Uttar Pradesh','West Uttar Pradesh'],'Haryana':['Haryana and Delhi'],'Punjab':['Punjab']};
 for(const s in S) for(const n of S[s]) if(P(n)<0) console.log('missing',n);
 const C={Bajra:'millet',Groundnut:'peanut',Rice:'rice',Jowar:'millet'};
@@ -13,4 +15,3 @@ for(const crop in C) for(const st in S){const pts=rows.filter(r=>r[0]===crop&&r[
  const d=detr(pts.map(p=>p.y),pts.map(p=>p.v));const c=corr(d,m);all.push([crop,st,pts.length,c,corr(d,rain)]);}
 all.sort((a,b)=>b[3]-a[3]);for(const a of all)console.log(a[0].padEnd(10),a[1].padEnd(16),a[2],'model',a[3].toFixed(2),'raw rain',a[4].toFixed(2));
 const med=q=>q.sort((a,b)=>a-b)[q.length>>1];console.log('median model',med(all.map(a=>a[3])).toFixed(2),'median raw',med(all.map(a=>a[4])).toFixed(2));
-for(const [n,y] of [['Marathwada',1972],['Marathwada',2015],['Marathwada',2016],['West Rajasthan',2002],['West Rajasthan',1918],['Kerala',1924],['Bihar',1966],['Saurashtra and Kutch',1987],['North Interior Karnataka',2003],['Vidarbha',2009]]){const r=rainOf(P(n),y);console.log(n,y,'monsoon',monsoon(r),'of',Math.round(monsoon(normal(P(n)))),['rice','millet','peanut'].map(c=>c+' '+grow(c,r).toFixed(2)).join(' '),'| normal',['rice','millet','peanut'].map(c=>grow(c,normal(P(n))).toFixed(2)).join(' '))}

@@ -41,7 +41,7 @@ function sheet(i, k) { // a finished patch, or the chalk waiting for one
   if (sheets[i]) { x.drawImage(sheets[i], 0, 0, U, U); return c; }
   x.fillStyle = mix(GROUND[JOBS[i]], '#F4EDDC', .72); x.fillRect(0, 0, U, U);
   thread(x, run([90, 90, 910, 910], 60, 46).concat(run([910, 90, 90, 910], 60, 46)), 'rgba(255,255,255,.75)', 9); seam(x, U, 'rgba(255,255,255,.8)', k);
-  x.fillStyle = '#F4EDDC'; x.globalAlpha = .9; x.beginPath(); x.arc(500, 500, 205, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = mix(GROUND[JOBS[i]], '#241C1E', .25); x.font = '750 ' + 96 + 'px ' + V.font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t('months')[(MONTHS[i] + 7) % 12], 500, 508); return c;
+  x.fillStyle = '#F4EDDC'; x.globalAlpha = .9; x.beginPath(); x.arc(500, 500, 205, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = mix(GROUND[JOBS[i]], '#241C1E', .25); x.font = '700 ' + 96 + 'px ' + V.font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t('months')[(MONTHS[i] + 7) % 12], 500, 508); return c;
 }
 function makeQuilt(k) {
   var q = whole(), c = canvas(q[0] * k, q[1] * k), x = c.getContext('2d'), i, p; x.scale(k, k);
@@ -91,18 +91,28 @@ function drawTail(dt) {
 export function loop(ms) {
   if (!looping) return; requestAnimationFrame(loop); var s = ms / 1000, dt = Math.min(.05, Math.max(.001, s - lastT)); lastT = s; now += dt; V.now = now;
   tick(dt); for (var i = wait.length - 1; i >= 0; i--) if (now >= wait[i][0]) { var g = wait[i][1]; wait.splice(i, 1); g(); }
-  if (mode === 'hero') hero.draw(now, dt); else { moveCam(); drawQuilt(); if (D && mode !== 'end') drawPatch(dt); drawTail(dt); }
+  pace(ms);
+  if (mode === 'hero') { hero.draw(now, dt); fresh = 1; }
+  else {
+    // while one patch is being sewn, the quilt behind it does not change, so only the patch is painted
+    var still = mode === 'play' && D && !to && !flip && !tail.on && !tail.p && !isPulled() && !(sew && now - sew < 1.4); moveCam(); if (!still || fresh) drawQuilt(); fresh = !still; if (D && mode !== 'end') drawPatch(dt); drawTail(dt);
+  }
+}
+var fresh = 1, slow = 0, seen = 0, spent = 0, lastMs = 0;
+function pace(ms) { // a phone that cannot keep up gets fewer pixels, not fewer frames
+  var gap = ms - lastMs, mean; lastMs = ms; if (gap > 250 || gap <= 0) return; seen++; spent += gap; if (gap > 21) slow++;
+  if (seen < 18) return; mean = spent / seen; if (slow > 12 && V.cap > 1 && V.d > 1 && !to) { V.cap = Math.max(1, Math.min(V.cap, V.d) * (mean > 40 ? .55 : mean > 28 ? .7 : .85)); if (loop.onSlow) loop.onSlow(V.cap); resize(); } seen = slow = spent = 0;
 }
 export function run_(on) { if (on === looping) return; looping = on; if (on) { lastT = performance.now() / 1000; requestAnimationFrame(loop); } }
 function after(s, g) { wait.push([now + (V.calm ? Math.min(s, .6) : s), g]); }
 
 export function resize() {
   var w = $('stage').clientWidth || window.innerWidth, h = mode === 'hero' ? Math.max(420, $('stage').clientHeight || window.innerHeight) : window.innerHeight; size(w, h); forget();
-  if (mode === 'hero') { hero.layout(t('pull')[0], t('pull')[1]); return; }
+  if (mode === 'hero') { hero.layout(t('pull')[0], t('pull')[1]); hero.keepSewn(); return; }
   var wide = w > h * 1.08, bar = 46, s;
-  if (wide) { s = Math.min(h - bar - 34, w * .58); rect = { s: s, x: Math.max(16, (w - s - Math.min(560, w * .42)) / 2 - 8), y: bar + (h - bar - s - s * .09) / 2 }; }
-  else { s = Math.min(w - 16, h - bar - (w < 260 ? 128 : Math.max(336, Math.min(400, h * .44)))); rect = { s: s, x: (w - s) / 2, y: bar }; }
-  V.K = s / U * V.d; quilt = null; if (D && G) { back = scenery(D.scene); }
+  if (wide) { s = Math.min(h - bar - 34, w * .58); rect = { s: s, x: Math.max(58, (w - s - Math.min(560, w * .42)) / 2 - 8), y: bar + (h - bar - s - s * .09) / 2 }; }
+  else { s = Math.min(w - 16, (h - bar - (w < 260 ? 128 : h <= 700 ? 330 : h <= 800 ? 366 : 404)) / 1.096); rect = { s: s, x: (w - s) / 2, y: bar }; }
+  V.K = s / U * V.d; quilt = null; fresh = 1; if (D && G) { back = scenery(D.scene); }
   var p = $('panel'); if (wide) { p.style.left = rect.x + s + 22 + 'px'; p.style.top = bar + 4 + 'px'; p.style.width = Math.min(560, w - rect.x - s - 40) + 'px'; p.style.height = h - bar - 24 + 'px'; } else { p.style.left = '0'; p.style.width = w + 'px'; p.style.top = bar + s + s * .096 + 'px'; p.style.height = h - (bar + s + s * .096) + 'px'; }
   document.body.className = document.body.className.replace(/ ?wide/, '') + (wide ? ' wide' : '');
   if (mode !== 'hero' && !to) cam = mode === 'end' || mode === 'over' ? far() : aim(G.m); else if (to) { to = mode === 'end' ? far() : aim(G.m); }
@@ -141,7 +151,7 @@ function show() { var a = $('ans'), s = label(typed); a.innerHTML = typed ? pret
 function pretty2(s) { var i = s.indexOf('/'); return i < 0 ? s : '<span class="fr"><b>' + s.slice(0, i) + '</b><b>' + (s.slice(i + 1) || '&nbsp;') + '</b></span>'; }
 export function key(k) {
   if ($('play').hidden) return; if (k === 'Enter' || k === 'ok') { var g = $('next'); if (!$('slip').hidden && !g.hidden) { g.click(); return; } }
-  if (!D || !D.job || D.t >= 0 || $('keys').hidden || flip) return;
+  if (!D || !D.job || D.t >= 0 || $('keys').hidden || flip && flip.go) return;
   if (k === 'back') typed = typed.slice(0, -1); else if (k === '-') { if (D.job.sign) typed = typed[0] === '-' ? typed.slice(1) : '-' + typed; } else if (k === '/') { if (D.job.frac && typed && typed.indexOf('/') < 0) typed += '/'; }
   else if (k === 'ok' || k === 'Enter') { submit(); return; } else if (typed.replace(/[^0-9]/g, '').length < 5) { if (typed === '0') typed = ''; typed += k; }
   snd.press(); buzz(7); show(); poke(rect.x + rect.s * .5, rect.y + rect.s * .9, 0, 5);
@@ -218,7 +228,7 @@ function panel(kind, html, go, cls, word) {
   $('panel').hidden = kind === 'none'; $('panel').className = kind; $('ask').hidden = kind !== 'ask' && kind !== 'watch'; $('keys').hidden = kind !== 'ask'; $('pick').hidden = kind !== 'choose'; $('slip').hidden = kind !== 'slip' && kind !== 'go'; act = go || null;
   if (kind === 'choose') { $('pick').firstElementChild.textContent = t('choose'); ORDER.forEach(function (k, i) { var b = $('pick').getElementsByTagName('button')[i]; b.textContent = t(k); b.onclick = function () { choose(k); }; }); }
   if (kind === 'slip' || kind === 'go') { $('note').innerHTML = kind === 'go' ? '<p class="' + (cls === 'good' ? 'big yes' : 'say') + '">' + (cls === 'good' ? html : pretty(html)) + '</p>' : html; $('next').textContent = word || t('go'); $('slip').className = cls || ''; try { $('next').focus({ preventScroll: true }); } catch (e) {} }
-  if (kind === 'ask') { $('k-slash').hidden = !D.job.frac; $('k-minus').hidden = !D.job.sign; }
+  if (kind === 'ask') { $('k-slash').hidden = !D.job.frac; $('k-minus').hidden = !D.job.sign; $('keys').className = D.job.frac || D.job.sign ? 'four' : ''; }
 }
 export function pressNext() { snd.wake(); snd.press(); var g = act; act = null; if (g) g(); }
 export function choose(k) { if (!D || D.scene !== 'choose' || D.pick) return; snd.wake(); D.pick = k; D.at = now; G.crop = k; G.chosen = 1; snd.pluck(5); buzz(12); after(.8, next); }
@@ -236,6 +246,9 @@ export function move(x, y) { drag(x, y); var H = hero.H; if (mode === 'hero' && 
 export function up() { drop(); if (mode === 'hero') { if (hero.H.held && hero.H.far < 9 && !hero.H.done) hero.H.auto = 1; else if (hero.H.held && !hero.H.done && hero.H.to > .5) hero.H.auto = 1; hero.H.held = 0; hero.release(); } }
 export function auto() { if (mode === 'hero') hero.H.auto = 1; }
 export function where() { return mode; }
-export function relang() { quilt = null; forget(); if (mode === 'hero') hero.layout(t('pull')[0], t('pull')[1]); else { if (D) { D.words = { months: t('months') }; if (D.job) { D.unit = D.job.unit ? t(D.job.unit) : ''; ask(); } if (D.names) D.names = ORDER.map(function (k) { return t(k); }); } } }
-export function debug() { return { G: G, D: D, mode: mode, rect: rect }; }
+export function relang() { quilt = null; fresh = 1; forget(); if (mode === 'hero') hero.layout(t('pull')[0], t('pull')[1]); else { if (D) { D.words = { months: t('months') }; if (D.job) { D.unit = D.job.unit ? t(D.job.unit) : ''; ask(); } if (D.names) D.names = ORDER.map(function (k) { return t(k); }); } } }
+export function test(name, z) { // used by tools/ only: jump to a patch, or answer it
+  if (name) { typed = ''; G.m = JOBS.indexOf(name); to = null; cam = aim(G.m); var job = makeJob(name, z, rng(z + 5), G); start(name, { n: job.n, job: job, ans: job.answer, unit: job.unit ? t(job.unit) : '' }); ask(); panel('ask'); } else { D.given = String(D.job.answer); D.good = true; D.t = 0; }
+}
+export function debug() { return { G: G, D: D, mode: mode, rect: rect, busy: !!(flip && flip.go) || !act && !$('slip').hidden }; }
 export function init(cv) { mount(cv); hero.H.onDone = function () { $('go').hidden = false; }; }

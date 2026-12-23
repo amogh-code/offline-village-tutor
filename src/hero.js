@@ -24,12 +24,12 @@ function chalk(s) {
   return chalks[id] = { c: c, w: s.w, h: s.h, ox: s.ox, oy: s.oy };
 }
 
-export function layout(word1, word2) {
+export function layout(word1, word2) { H.base = null;
   var w = V.w, h = V.h, tall = w < h * .95, i, m = tall ? clamp(Math.min(w / 640, h / 1250), .34, .9) : clamp(Math.min(h / 960, w / 1500), .3, 1.15);
   V.K = V.d * m; chalks = {}; H.m = m; H.tall = tall;
-  var ctx = V.ctx; ctx.font = '750 100px ' + V.font; var a = ctx.measureText(word1).width, b = ctx.measureText(word2).width;
+  var ctx = V.ctx; ctx.font = '700 100px ' + V.font; var a = ctx.measureText(word1).width, b = ctx.measureText(word2).width;
   // letters
-  H.words = canvas(w * V.d, h * V.d); var x = H.words.getContext('2d'); x.scale(V.d, V.d); var base;
+  H.words = canvas(w * V.d, h * V.d); var x = H.words.getContext('2d'); V.ctx = x; look(0, 0, 1); cloth(DYE.haldi, 0, 0, w, h, 1); V.ctx = ctx; x.setTransform(V.d, 0, 0, V.d, 0, 0); var base;
   if (tall) { var px = Math.min((w - 36) / Math.max(a, b) * 100, h * .15); base = Math.max(66, h * .1) + px * .8; letters(x, word1, w / 2, base, px, V.font, DYE.lal, { align: 'center', print: 'buti', ink: .28 }, V.d); letters(x, word2, w / 2, base + px * .98, px, V.font, DYE.neel, { align: 'center', print: 'dots', ink: .2 }, V.d); H.low = base + px * 1.3; }
   else { var gap = 24, s = Math.min((w * .86) / (a + b + gap) * 100, h * .28), tw = (a + b + gap) * s / 100, X = (w - tw) / 2; base = Math.max(74, h * .12) + s * .8; letters(x, word1, X, base, s, V.font, DYE.lal, { print: 'buti', ink: .28 }, V.d); letters(x, word2, X + (a + gap) * s / 100, base, s, V.font, DYE.neel, { print: 'dots', ink: .2 }, V.d); H.low = base + s * .4; }
   // the line the needle follows, in css pixels
@@ -58,6 +58,7 @@ export function pullTo(x, y) { // move the needle on toward the finger
   if (best > .975) best = 1; H.to = best; p = at(H.to); nx.to = clamp((x - p[0]) * .35, -40, 40); ny.to = clamp((y - p[1]) * .5, -70, 60);
 }
 export function release() { nx.to = ny.to = 0; }
+export function keepSewn() { H.items.concat(H.sky).forEach(function (i) { if (H.done || H.p > 0 && H.p >= i.u) i.at = -9; }); } // after a change of size, what was sewn stays sewn
 export function reset(full) { H.p = H.to = full ? 1 : 0; H.done = full ? 1 : 0; H.auto = 0; H.items.concat(H.sky || []).forEach(function (i) { i.at = full ? -9 : 0; }); H.doneAt = full ? -9 : 0; }
 export function draw(now, dt) {
   var was = H.p, i, c = V.ctx, m = H.m;
@@ -65,20 +66,28 @@ export function draw(now, dt) {
   H.p += clamp((H.to - H.p) * Math.min(1, dt * 9), 0, dt * 1.3); if (H.to === 1 && H.p > .992) H.p = 1;
   var n0 = Math.floor(was * H.segs.length / 4), n = Math.floor(H.p * H.segs.length / 4); if (n > n0 && now - last > .05) { snd.stitch(); last = now; }
   if (H.p === 1 && !H.done) { H.done = 1; H.doneAt = now; snd.finish(); if (H.onDone) H.onDone(); }
-  look(0, 0, 1); cloth(DYE.haldi, 0, 0, V.w, V.h, 1); c.drawImage(H.words, 0, 0, V.w, V.h);
+  look(0, 0, 1);
+  // while the needle waits, only the cloth around it is drawn again
+  var waits = !H.done && H.p < .002 && !H.auto, kept = waits && H.base && H.base.width === V.cv.width && H.base.height === V.cv.height;
+  if (kept) { c.save(); c.beginPath(); c.rect(H.box[0], H.box[1], H.box[2], H.box[3]); c.clip(); c.drawImage(H.base, 0, 0, V.w, V.h); c.restore(); needleAt(now, dt, m, c, waits); return; }
+  c.drawImage(H.words, 0, 0, V.w, V.h);
   function show(it, x, y, k, born, bounce) {
     var u = it.at ? pop(now - it.at) : 0, sp = it.s(H.done), z = m * k;
     if (u < .7) { var q = chalk(sp); put(q, x, y, z, 0, 1, .9 * (1 - u)); }
     if (u > 0) { var j = H.done && !V.calm && bounce ? -Math.abs(Math.sin((now - H.doneAt) * 4.4 + bounce)) * 30 * m * Math.exp(-(now - H.doneAt) * .5) : 0; put(sp, x, y + j, z * u, V.calm ? 0 : Math.sin(now * 1.3 + x) * .014); }
   }
   // the sprites are drawn in village units, scaled by m
-  H.sky.forEach(function (s, i) { if (!s.at && H.p > s.u) { s.at = now; snd.pluck(5 + i, 0, .18); } show(s, s.x, s.y + (V.calm ? 0 : Math.sin(now * .8 + i) * 4), 1, 0, 0); });
+  H.sky.forEach(function (s, i) { if (!s.at && H.p > s.u) { s.at = now; snd.pluck(5 + i, 0, .18); } show(s, s.x, s.y + (V.calm || !s.at ? 0 : Math.sin(now * .8 + i) * 4), 1, 0, 0); });
   var note = 0; H.items.forEach(function (t, i) { if (!t.at && H.p >= t.u) { t.at = now; snd.pluck(i % 9, 0, .26); } });
   [0, 1].forEach(function (z) { H.items.forEach(function (t, i) { if (t.z !== z) return; var p = at(t.u); show(t, p[0], p[1] + t.dy * m, t.k, 0, i + 1); }); });
   // thread already sewn, then the loose end up to the needle
   c.save(); thread(c, moveSegs(H.segs, n), DYE.rani, H.w); c.restore();
   if (H.p < 1) thread(c, H.segs.slice(n * 4), 'rgba(255,255,255,.55)', H.w * .5);
-  nx.step(dt); ny.step(dt);
+  if (waits) { H.base = H.base || document.createElement('canvas'); H.base.width = V.cv.width; H.base.height = V.cv.height; H.base.getContext('2d').drawImage(V.cv, 0, 0); } else H.base = null;
+  needleAt(now, dt, m, c, waits);
+}
+function needleAt(now, dt, m, c, waits) {
+  var i; nx.step(dt); ny.step(dt);
   var p = at(H.p), idle = H.p < .01 && !V.calm ? Math.sin(now * 3) * 7 * (Math.sin(now * .7) > -.2 ? 1 : 0) : 0, L = clamp(150 * m, 74, 140), tip = [p[0] + nx.v + idle + (H.done ? 0 : 10), p[1] + ny.v - 16 - Math.abs(idle) * .4], ang = clamp(-.5 + ny.v * .006 + (H.tall && H.p > .45 ? 0 : 0), -1.2, .5);
   if (!H.done) {
     var dir = H.tall && H.p > .42 ? -1 : 1, ex = tip[0] - dir * Math.cos(ang) * L * .1, ey = tip[1], tx = tip[0], ty = tip[1];
@@ -87,6 +96,7 @@ export function draw(now, dt) {
     c.lineCap = 'round'; for (i = 0; i < 2; i++) { c.beginPath(); c.moveTo(p[0], p[1] + (i ? 0 : 3)); c.quadraticCurveTo(p[0] + dir * 4, p[1] + 26 * m - ny.v * .3 + (i ? 0 : 3), eye[0], eye[1] + (i ? 0 : 3)); c.strokeStyle = i ? DYE.rani : 'rgba(24,8,12,.3)'; c.lineWidth = H.w * .8; c.stroke(); }
     c.save(); c.translate(point[0], point[1]); c.rotate(Math.atan2(eye[1] - point[1], eye[0] - point[0])); needle(c, L); c.restore();
     H.needle = [(eye[0] + point[0]) / 2, (eye[1] + point[1]) / 2];
+    if (waits) { var X = [p[0], eye[0], point[0]], Y = [p[1], p[1] + 26 * m - ny.v * .3, eye[1], point[1]], x0 = Math.min.apply(0, X) - 26, y0 = Math.min.apply(0, Y) - 26; H.box = [x0, y0, Math.max.apply(0, X) + 26 - x0, Math.max.apply(0, Y) + 26 - y0]; }
   }
 }
 function moveSegs(s, n) { var o = [], i; for (i = 0; i < n * 4; i += 4) { var a = shift(s[i], s[i + 1]), b = shift(s[i + 2], s[i + 3]); o.push(s[i] + a[0], s[i + 1] + a[1], s[i + 2] + b[0], s[i + 3] + b[1]); } return o; }

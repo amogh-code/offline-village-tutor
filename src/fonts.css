@@ -1,2 +1,2 @@
-@font-face{font-family:Quilt;src:url(/*Quilt*/) format("woff");font-display:block}
-@font-face{font-family:QuiltK;src:url(/*QuiltK*/) format("woff");unicode-range:U+0C80-0CFF,U+200C-200D;font-display:block}
+@font-face{font-family:Quilt;font-weight:700;src:url(/*Quilt*/) format("woff");font-display:block}
+@font-face{font-family:QuiltK;font-weight:700;src:url(/*QuiltK*/) format("woff");unicode-range:U+0C80-0CFF,U+200C-200D;font-display:block}
