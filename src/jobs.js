@@ -1,7 +1,7 @@
 // The twelve jobs of the village year. Each job makes a sum at one of four sizes,
 // a plan that solves it, and the wrong ideas people really bring to it.
 import { solve, readMistake } from './wrong.js';
-import { rainOf, FIRST } from './rain.js';
+import { rainOf, FIRST, LAST } from './rain.js';
 
 export var MONTHS = [5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4]; // the farm year opens in June
 export var JOBS = ['sow', 'rain', 'fence', 'well', 'share', 'bazaar', 'roti', 'loan', 'tree', 'scale', 'level', 'dance'];
@@ -16,13 +16,15 @@ var MAKE = {
     var x = r.int(a[0], a[1]), y = r.int(b[0], b[1]); if (z > 1 && y % 10 === 0) y++; if (z > 2 && x % 10 === 0) x++;
     return { n: { r: x, c: y }, plan: [['mul', x, y]] };
   },
+  // Real rain, never adjusted: only rounded to the unit. The second go uses the next months.
   rain: function (z, r, y) {
-    var u = y.rain, j = u[5], l = u[6], s = u[7], cm = z < 2;
-    if (cm) { j = Math.round(j / 10); l = Math.round(l / 10); }
-    if (z === 0) { while (j > 12) j -= 7; while (l > 12) l -= 5; j = Math.max(2, j); l = Math.max(3, l); }
-    if (z === 1 && (j % 10) + (l % 10) < 10) { j += 9 - j % 10; if (l % 10 === 0) l += 4; }
-    if (z > 1) { if (j < 60) j += 78; if (l < 60) l += 95; if ((j % 10) + (l % 10) < 10) j += 9 - j % 10; if (l % 10 === 0) l += 6; if (s < 60) s += 87; }
-    return z === 3 ? { n: { a: j, b: l, c: s }, unit: 'mm', plan: [['add', j, l], ['add', '#0', s]], ideas: [idea('part', j + l), idea('part', l + s)] } : { n: { a: j, b: l }, unit: cm ? 'cm' : 'mm', plan: [['add', j, l]] };
+    var u = y.rain, from = y.turn ? 7 : 5, unit = z === 0 ? 'finger' : z === 1 ? 'cm' : 'mm', per = { finger: 20, cm: 10, mm: 1 };
+    if (Math.max(u[from], u[from + 1]) > 240 && z === 0) unit = 'cm';
+    if (Math.min(u[from], u[from + 1]) < 15) unit = 'mm';
+    var at = function (m) { return Math.round(u[m] / per[unit]); }, n = { a: at(from), b: at(from + 1), m1: from, m2: from + 1 };
+    if (z < 3) return { n: n, unit: unit, real: 1, plan: [['add', n.a, n.b]] };
+    from = y.turn ? 6 : 5; n = { a: at(from), b: at(from + 1), c: at(from + 2), m1: from, m2: from + 1, m3: from + 2 };
+    return { n: n, unit: unit, real: 1, plan: [['add', n.a, n.b], ['add', '#0', n.c]], ideas: [idea('part', n.a + n.b), idea('part', n.b + n.c)] };
   },
   fence: function (z, r) {
     var a = [[3, 6], [8, 19], [36, 88], [112, 188]][z], b = [[2, 5], [4, 9], [17, 49], [56, 98]][z], l = r.int(a[0], a[1]), w = r.int(b[0], b[1]);
@@ -41,8 +43,12 @@ var MAKE = {
     var q, h, t;
     if (z === 0) { h = r.int(2, 4); q = r.int(3, 6); }
     else if (z === 1) { h = r.int(4, 7); q = r.int(12, 18); }
-    else { h = z === 2 ? r.int(4, 8) : r.int(12, 18); t = y.grain || 700; q = Math.max(z === 2 ? 52 : 34, Math.min(z === 2 ? 128 : 96, Math.round(t / h))); if (z === 2 && r() < .5) q = 100 + r.int(2, 9); }
-    return { n: { a: q * h, b: h }, plan: [['div', q * h, h]], real: z > 1 };
+    else { // the harvest, in 50 kg sacks, or in 10 kg baskets after a poor year
+      h = z === 2 ? r.int(4, 8) : r.int(12, 18); t = y.grain || 700; var lo = z === 2 ? 52 : 34, hi = z === 2 ? 128 : 96;
+      if (t / h < lo) { t *= 5; y.unit = 'baskets'; } else y.unit = 'sacks';
+      q = Math.max(lo, Math.min(hi, Math.round(t / h)));
+    }
+    return { n: { a: q * h, b: h }, plan: [['div', q * h, h]], unit: z > 1 ? y.unit : 'sacks' };
   },
   bazaar: function (z, r) {
     var k = z === 0 ? 1 : z === 1 ? 2 : z === 2 ? r.pick([3, 4, 5]) : r.pick([6, 12, 15]), p = z === 0 ? r.int(6, 9) : z === 1 ? r.int(7, 9) : z === 2 ? r.int(8, 16) : r.int(24, 38), m = z === 0 ? r.int(3, 5) : z === 1 ? r.pick([5, 6, 7]) : z === 2 ? r.pick([6, 7, 8, 9]) : r.pick([7, 8, 11]);
@@ -70,16 +76,18 @@ var MAKE = {
     var plan = z === 0 ? [['sub', t, c]] : z === 3 ? [['sub', k, m], ['sub', t, c], ['div', '#1', '#0']] : [['sub', t, c], ['div', '#0', k]];
     return { n: { k: k, c: c, t: t, m: m }, plan: plan, ideas: [idea('added-over', Math.floor((t + c) / (k - m)), 90), idea('forgot-loose', Math.floor(t / (k - m)), 80), idea('not-split', t - c, k > 1 ? 80 : 1), idea('sacks-added', Math.floor((t - c) / (k + m)), m ? 85 : 1)] };
   },
+  // Real rain again. It slides back through the years until they share out evenly.
   level: function (z, r, y) {
-    var v = [], i, n = z < 2 ? 3 : 5, s = 0;
-    for (i = 0; i < n; i++) {
-      var q = rainOf(y.place, Math.max(FIRST, y.year - n + i + 1)) || y.rain, m = q[5];
-      v.push(z === 0 ? 2 + Math.round(m / 25) % 8 : z === 1 ? Math.max(3, Math.round(m / 10)) : z === 2 ? Math.max(2, Math.round(m / 10)) : Math.max(5, Math.round(m / 5) * 5));
+    var m = y.turn ? 6 : 5, n = z < 2 ? 3 : 5, per = z === 0 ? 20 : z === 3 ? 1 : 10, end, i, v, yr, s;
+    for (end = Math.max(y.year, FIRST + n); ; end--) {
+      if (end - n < FIRST) end = LAST;
+      v = []; yr = []; s = 0;
+      for (i = 0; i < n; i++) { var q = rainOf(y.place, end - n + 1 + i); if (!q) break; v.push(Math.round(q[m] / per)); yr.push(end - n + 1 + i); s += v[i]; }
+      if (v.length === n && s && s % n === 0 && Math.max.apply(null, v) !== Math.min.apply(null, v)) break;
     }
-    v.forEach(function (q) { s += q; }); while (s % n) { v[v.length - 1]++; s++; }
     var plan = [['add', v[0], v[1]]]; for (i = 2; i < n; i++) plan.push(['add', '#' + (i - 2), v[i]]); plan.push(['div', '#' + (n - 2), n]);
     var o = v.slice().sort(function (a, b) { return a - b; });
-    return { n: { v: v, k: n }, unit: z === 3 ? 'mm' : 'cm', real: z > 0, plan: plan, ideas: [idea('sum-only', s, 95), idea('middle-one', o[n >> 1], 70), idea('ends-only', Math.round((o[0] + o[n - 1]) / 2), 60), idea('biggest', o[n - 1], 50)] };
+    return { n: { v: v, k: n, m: m, years: yr }, unit: z === 3 ? 'mm' : z ? 'cm' : 'finger', real: 1, plan: plan, ideas: [idea('sum-only', s, 95), idea('middle-one', o[n >> 1], 70), idea('ends-only', Math.round((o[0] + o[n - 1]) / 2), 60), idea('biggest', o[n - 1], 50)] };
   },
   dance: function (z, r) {
     var b = z < 2 ? 2 : 3, n = z === 0 ? 3 : z === 1 ? r.int(4, 5) : z === 2 ? r.int(3, 4) : 4, v = Math.pow(b, n), plan = [['mul', b, b]], i;

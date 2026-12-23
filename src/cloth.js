@@ -40,7 +40,7 @@ export function weave() {
     var warp = ((i >> 1) + (j >> 1)) % 2, edge = (i % 2 === 0 && j % 2 === 0) ? -.5 : 0;
     var v = (warp ? .42 : -.42) + edge + col[i - i % 2] * 1.5 + row[j - j % 2] * 1.5 + (r() - .5) * .5, k = (j * n + i) * 4;
     im.data[k] = im.data[k + 1] = im.data[k + 2] = v > 0 ? 255 : 0;
-    im.data[k + 3] = Math.min(255, Math.abs(v) * 30);
+    im.data[k + 3] = Math.min(255, Math.abs(v) * 23);
   }
   x.putImageData(im, 0, 0);
   weaveTile = c;
