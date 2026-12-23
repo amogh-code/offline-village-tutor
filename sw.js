@@ -1,5 +1,5 @@
 // Keeps the quilt on the phone after the first visit.
-var NAME = 'quilt-068c670d16', FILES = ['./', 'https://amogh-code.github.io/signature.js'];
+var NAME = 'quilt-fc57c18e6b', FILES = ['./', 'https://amogh-code.github.io/signature.js'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(NAME).then(function (c) { return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () {}); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { if (n !== NAME && n.indexOf('quilt-') === 0) return caches.delete(n); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
