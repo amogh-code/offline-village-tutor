@@ -1,5 +1,5 @@
 // One village year: twelve patches, two sums each, and the quilt they make.
-import { V, mount, size, forget, look, grab, drag, drop, tick, isPulled, poke, cloth, letters, quilting, clamp, ease } from './stage.js';
+import { V, mount, size, forget, look, grab, drag, drop, brush, tick, isPulled, poke, cloth, letters, quilting, clamp, ease } from './stage.js';
 import { canvas, seam, thread, run, box, piece, DYE, mix } from './cloth.js';
 import { SCENES, GROUND, ORDER, ready, label } from './scenes.js';
 import { needle } from './shapes.js';
@@ -10,6 +10,7 @@ import { newLearner, hear, pickSize } from './learner.js';
 import { method } from './method.js';
 import { rng } from './rng.js';
 import { t, explain, lang, VOICE } from './words.js';
+import { onto, scene, edge } from './mini.js';
 import * as hero from './hero.js';
 import * as snd from './sound.js';
 
@@ -74,13 +75,23 @@ function drawPatch(dt) {
   if (fx > .98) { thread(V.ctx, e, 'rgba(255,255,255,.8)', 6, m); if (m) thread(V.ctx, e, DYE.rani, 9, 0, m); if (sew && d < 1 && m) { V.ctx.save(); V.ctx.translate(e[m * 4 - 2], e[m * 4 - 1]); V.ctx.rotate(-.7); V.ctx.translate(0, 0); needle(V.ctx, 210); V.ctx.restore(); if (Math.floor((now - dt - sew) * 16) !== Math.floor((now - sew) * 16)) snd.stitch(); } }
   V.ctx.save(); V.ctx.translate(0, U); V.ctx.fillStyle = '#F4EDDC'; V.ctx.fillRect(-4, 3, U + 8, SASH - 6); strip(V.ctx, G.m, z); V.ctx.restore();
 }
-var edgeSeg = null; function edging() { return edgeSeg || (edgeSeg = run(box(26, 26, 948, 948, 10), 24, 14, rng(5), true)); }
+var edging = edge;
+
+// On a laptop the pointer is a needle, and this is its thread.
+var tail = { x: 0, y: 0, on: 0, p: null };
+function drawTail(dt) {
+  if (!tail.on || V.calm || mode !== 'play') { tail.p = null; return; } var i, j, n = 12, L = 11, p = tail.p, ex = tail.x + 30, ey = tail.y - 25;
+  if (!p) { p = tail.p = []; for (i = 0; i < n; i++) p.push([ex, ey + i * L, ex, ey + i * L]); }
+  for (i = 1; i < n; i++) { var q = p[i], vx = (q[0] - q[2]) * .965, vy = (q[1] - q[3]) * .965; q[2] = q[0]; q[3] = q[1]; q[0] += vx; q[1] += vy + 900 * dt * dt; }
+  for (j = 0; j < 6; j++) { p[0][0] = ex; p[0][1] = ey; for (i = 1; i < n; i++) { var a = p[i - 1], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - L) / d * (i === 1 ? 1 : .5); b[0] -= dx * f; b[1] -= dy * f; if (i > 1) { a[0] += dx * f; a[1] += dy * f; } } }
+  look(0, 0, 1); var c = V.ctx; for (j = 0; j < 2; j++) { c.beginPath(); c.moveTo(p[0][0], p[0][1] + (j ? 0 : 3)); for (i = 1; i < n - 1; i++) c.quadraticCurveTo(p[i][0], p[i][1] + (j ? 0 : 3), (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2 + (j ? 0 : 3)); c.lineCap = 'round'; c.strokeStyle = j ? DYE.rani : 'rgba(24,8,12,.3)'; c.lineWidth = 3.6; c.stroke(); }
+}
 
 // ---- the loop ----
 export function loop(ms) {
   if (!looping) return; requestAnimationFrame(loop); var s = ms / 1000, dt = Math.min(.05, Math.max(.001, s - lastT)); lastT = s; now += dt; V.now = now;
   tick(dt); for (var i = wait.length - 1; i >= 0; i--) if (now >= wait[i][0]) { var g = wait[i][1]; wait.splice(i, 1); g(); }
-  if (mode === 'hero') hero.draw(now, dt); else { moveCam(); drawQuilt(); if (D && mode !== 'end') drawPatch(dt); }
+  if (mode === 'hero') hero.draw(now, dt); else { moveCam(); drawQuilt(); if (D && mode !== 'end') drawPatch(dt); drawTail(dt); }
 }
 export function run_(on) { if (on === looping) return; looping = on; if (on) { lastT = performance.now() / 1000; requestAnimationFrame(loop); } }
 function after(s, g) { wait.push([now + (V.calm ? Math.min(s, .6) : s), g]); }
@@ -89,24 +100,25 @@ export function resize() {
   var w = $('stage').clientWidth || window.innerWidth, h = mode === 'hero' ? Math.max(420, $('stage').clientHeight || window.innerHeight) : window.innerHeight; size(w, h); forget();
   if (mode === 'hero') { hero.layout(t('pull')[0], t('pull')[1]); return; }
   var wide = w > h * 1.08, bar = 46, s;
-  if (wide) { s = Math.min(h - bar - 34, w * .58); rect = { s: s, x: Math.max(16, (w - s - Math.min(460, w * .4)) / 2 - 8), y: bar + (h - bar - s - s * .09) / 2 }; }
-  else { s = Math.min(w - 16, h - bar - (w < 260 ? 128 : 372)); rect = { s: s, x: (w - s) / 2, y: bar }; }
+  if (wide) { s = Math.min(h - bar - 34, w * .58); rect = { s: s, x: Math.max(16, (w - s - Math.min(560, w * .42)) / 2 - 8), y: bar + (h - bar - s - s * .09) / 2 }; }
+  else { s = Math.min(w - 16, h - bar - (w < 260 ? 128 : Math.max(336, Math.min(400, h * .44)))); rect = { s: s, x: (w - s) / 2, y: bar }; }
   V.K = s / U * V.d; quilt = null; if (D && G) { back = scenery(D.scene); }
-  var p = $('panel'); if (wide) { p.style.left = rect.x + s + 22 + 'px'; p.style.top = bar + 4 + 'px'; p.style.width = Math.min(460, w - rect.x - s - 36) + 'px'; p.style.height = h - bar - 24 + 'px'; } else { p.style.left = '0'; p.style.width = w + 'px'; p.style.top = bar + s + s * .096 + 'px'; p.style.height = h - (bar + s + s * .096) + 'px'; }
+  var p = $('panel'); if (wide) { p.style.left = rect.x + s + 22 + 'px'; p.style.top = bar + 4 + 'px'; p.style.width = Math.min(560, w - rect.x - s - 40) + 'px'; p.style.height = h - bar - 24 + 'px'; } else { p.style.left = '0'; p.style.width = w + 'px'; p.style.top = bar + s + s * .096 + 'px'; p.style.height = h - (bar + s + s * .096) + 'px'; }
   document.body.className = document.body.className.replace(/ ?wide/, '') + (wide ? ' wide' : '');
   if (mode !== 'hero' && !to) cam = mode === 'end' || mode === 'over' ? far() : aim(G.m); else if (to) { to = mode === 'end' ? far() : aim(G.m); }
 }
 
 // ---- playing ----
-export function begin(place, year, m) {
-  snd.wake(); snd.press(); var r = rainOf(place, year); G = { place: place, year: year, rain: r, crop: 'millet', grain: 700, m: m || 0, turn: 0, seed: place * 1000 + year + (Date.now() % 997), log: [], kids: newLearner(7), pulled: 0 };
-  sheets = []; quilt = null; D = null; flutter = 0; sew = 0; flip = null; wait = []; mode = 'over'; document.body.className = 'playing'; if (window.Amogh && Amogh.tuck) Amogh.tuck(true); $('end').hidden = true; $('play').hidden = false; panel('none'); resize(); cam = far(); to = null; bar(); window.scrollTo(0, 0); run_(true);
-  after(V.calm ? .2 : 1.1, function () { mode = 'play'; month(); fly(aim(G.m), 1.2); snd.swish(); });
+export function begin(place, year, old) {
+  snd.wake(); snd.press(); var r = rainOf(place, year); G = { place: place, year: year, rain: r, crop: 'millet', grain: 700, m: 0, turn: 0, heard: [], done: [], seed: place * 1000 + year + (Date.now() % 997), log: [], kids: newLearner(7), pulled: 0 };
+  sheets = []; quilt = null; D = null; near = -1; flutter = 0; sew = 0; flip = null; wait = []; mode = 'over'; document.body.className = 'playing' + (document.body.className.indexOf('mouse') >= 0 ? ' mouse' : ''); if (window.Amogh && Amogh.tuck) Amogh.tuck(true); $('end').hidden = true; $('play').hidden = false; panel('none'); resize(); cam = far(); to = null; bar(); window.scrollTo(0, 0); run_(true);
+  if (old) { ['seed', 'crop', 'chosen', 'm', 'turn', 'heard', 'done', 'log', 'pulled', 'grain', 'reaped'].forEach(function (k) { G[k] = old[k]; }); G.lastAnswer = old.last; G.lastSize = old.sizes[0]; G.lastFirst = old.sizes[1]; G.heard.forEach(function (h) { hear(G.kids, h[0], h[1], h[2]); }); G.done.forEach(function (d, i) { if (d) sheets[i] = photo(lastOf(d, i), Math.min(.4, V.K)); }); quilt = null; bar(); }
+  after(V.calm ? .2 : 1.1, function () { mode = 'play'; month(1); fly(aim(G.m), 1.2); snd.swish(); });
 }
-export function leave() { snd.hush(); mode = 'hero'; D = null; wait = []; to = null; document.body.className = ''; $('play').hidden = $('end').hidden = true; if (window.Amogh && Amogh.tuck) Amogh.tuck(false); resize(); hero.reset(true); $('go').hidden = false; }
+export function leave() { snd.hush(); mode = 'hero'; D = null; wait = []; to = null; tail.on = 0; document.body.className = document.body.className.indexOf('mouse') >= 0 ? 'mouse' : ''; $('play').hidden = $('end').hidden = true; if (window.Amogh && Amogh.tuck) Amogh.tuck(false); resize(); hero.reset(true); $('go').hidden = false; }
 function bar() { $('when').innerHTML = ''; $('when').textContent = PLACES[G.place] + ' ' + G.year; var d = $('dots'), h = '', i; for (i = 0; i < 12; i++) h += '<i class="' + (i < G.m ? 'on' : i === G.m ? 'at' : '') + '"></i>'; d.innerHTML = h; d.setAttribute('aria-label', (G.m + 1) + ' / 12'); }
-function month() {
-  sew = 0; G.turn = 0; bar();
+function month(first) {
+  sew = 0; if (!first) G.turn = 0; bar();
   if (G.m === 0 && !G.chosen) { start('choose', { names: ORDER.map(function (k) { return t(k); }), pick: null }); panel('choose'); return; }
   if (G.m === 4 && !G.reaped) { var c = {}; ORDER.forEach(function (k) { c[k] = grow(k, G.rain); }); G.reaped = c; G.grain = Math.max(40, Math.round(c[G.crop] * CROPS[G.crop].full * .4)); start('harvest', { crops: c, at: now + .8 }); panel('go', t('full', { crop: t(G.crop), p: Math.round(c[G.crop] * 100) }), next); return; }
   next();
@@ -114,7 +126,7 @@ function month() {
 function next() { if (D && D.scene !== JOBS[G.m] || D && D.t >= 0) { flip = { at: now, go: setJob }; snd.swish(); } else setJob(); }
 function setJob() {
   var name = JOBS[G.m], z = pickSize(G.kids, name), seed = G.seed + G.m * 31 + G.turn * 7; if (G.turn && z === G.lastSize && z < 3 && G.lastFirst) z++;
-  var job = makeJob(name, z, rng(seed), G); G.lastSize = z; start(name, { n: job.n, job: job, ans: job.answer, unit: job.unit ? t(job.unit) : '' }); G.tries = 0; typed = ''; ask(); panel('ask'); show();
+  var job, tries = 0; do job = makeJob(name, z, rng(seed + tries * 97), G); while (tries++ < 20 && G.turn && String(job.answer) === G.lastAnswer); G.nextAnswer = String(job.answer); G.rec = { name: name, size: z, seed: seed + (tries - 1) * 97, turn: G.turn }; G.lastSize = z; start(name, { n: job.n, job: job, ans: job.answer, unit: job.unit ? t(job.unit) : '' }); G.tries = 0; typed = ''; ask(); panel('ask'); show();
 }
 export function question() {
   if (!D || !D.job) return ''; var j = D.job, n = {}, k, mo = t('months'), nm = function (m) { return mo[(m + 7) % 12]; }, key = j.name; for (k in j.n) n[k] = j.n[k];
@@ -132,13 +144,13 @@ export function key(k) {
   if (!D || !D.job || D.t >= 0 || $('keys').hidden || flip) return;
   if (k === 'back') typed = typed.slice(0, -1); else if (k === '-') { if (D.job.sign) typed = typed[0] === '-' ? typed.slice(1) : '-' + typed; } else if (k === '/') { if (D.job.frac && typed && typed.indexOf('/') < 0) typed += '/'; }
   else if (k === 'ok' || k === 'Enter') { submit(); return; } else if (typed.replace(/[^0-9]/g, '').length < 5) { if (typed === '0') typed = ''; typed += k; }
-  snd.press(); show(); poke(rect.x + rect.s * .5, rect.y + rect.s * .9, 0, 5);
+  snd.press(); buzz(7); show(); poke(rect.x + rect.s * .5, rect.y + rect.s * .9, 0, 5);
 }
 function submit() {
   if (!typed || typed === '-' || /\/$/.test(typed) || /\/0+$/.test(typed)) { $('ans').className = 'no'; setTimeout(function () { show(); }, 350); return; }
-  var ok = isRight(D.job, typed); D.given = typed; D.t = 0; D.good = ok; G.tries++; if (G.tries === 1) { hear(G.kids, D.job.name, D.job.size, ok); G.lastFirst = ok; } 
+  var ok = isRight(D.job, typed); D.given = typed; D.t = 0; D.good = ok; G.tries++; if (G.tries === 1) { hear(G.kids, D.job.name, D.job.size, ok); G.heard.push([D.job.name, D.job.size, ok]); G.lastFirst = ok; } 
   panel('watch'); snd.wake(); noises(D); var d = SCENES[D.scene].dur(D);
-  after(d + .15, function () { ok ? snd.good() : snd.off(); }); after(d + (ok ? .55 : .8), ok ? right : wrong);
+  after(d + .15, function () { ok ? snd.good() : snd.off(); buzz(ok ? [12, 60, 12] : 60); }); after(d + (ok ? .55 : .8), ok ? right : wrong);
 }
 function noises(D) { var n = D.scene, i, many = clamp(Math.round(value(D.given)), 1, 26), d = SCENES[n].dur(D); for (i = 0; i < many; i++) (function (i) { after(i / many * d * .9, function () { if (n === 'bazaar' || n === 'loan') snd.clink(i); else if (n === 'rain' || n === 'level' || n === 'well') { if (i % 2 === 0) snd.plop(i); } else if (n === 'fence' || n === 'tree') snd.stitch(); else if (n === 'dance') { if (i % 2 === 0) snd.pluck(i % 6, 0, .12); } else snd.press(); }); })(i); }
 function right() { var c = t('fits'); G.log.push(G.tries); panel('go', c[(G.log.length + G.m) % c.length], done, 'good'); }
@@ -158,20 +170,37 @@ function showMe() {
 function pretty2s(s) { return String(s).replace(/(\d+)\/(\d+)/g, '<span class="fr"><b>$1</b><b>$2</b></span>'); }
 function done() {
   wait = []; if (D.job && D.t < 0) { D.given = String(D.job.answer); D.t = 5; D.good = true; D.undo = 0; D.keep = 1; }
-  if (G.turn === 0) { G.turn = 1; next(); return; }
-  if (JOBS[G.m] === 'loan') { flip = { at: now, go: function () { var j = G.lastLoan; start('debt', { at: now + .3, names: [t('lender'), t('bank')], owe: { p: j.p, r: j.k * 100 / j.each } }); } }; G.lastLoan = D.n; snd.swish(); panel('go', t('owe', { p: D.n.p }), close); return; }
+  G.lastAnswer = G.nextAnswer; if (G.turn === 0) { G.turn = 1; save(); next(); return; } G.done[G.m] = G.rec;
+  if (JOBS[G.m] === 'loan') { G.lastLoan = D.n; flip = { at: now, go: function () { D = debt(G.lastLoan); D.at = now + .3; back = scenery('debt'); } }; snd.swish(); panel('go', t('owe', { p: D.n.p }), close); return; }
   close();
 }
 function close() { // sew the patch down, stand back, move on
   panel('none'); sew = now; D.at = Math.min(D.at, now - 9); after(1.4, function () {
-    snd.finish(); snap(); G.m++; bar(); if (G.m > 11) { G.m = 11; finale(); return; }
+    snd.finish(); snap(); G.m++; G.turn = 0; if (G.m > 11) { box_.set(''); G.m = 11; bar(); finale(); return; } save(); bar();
     var i = G.m - 1; G.m = i; fly(far(), 1, function () { after(.45, function () { G.m = i + 1; D = null; month(); fly(aim(G.m), 1.1); snd.swish(); }); });
   });
 }
-function snap() { // photograph the finished patch
-  var k = Math.min(.62, V.K), c = canvas(U * k, U * k), x = c.getContext('2d'), was = { c: V.ctx, d: V.d, ox: V.ox, oy: V.oy, z: V.z }; drop(); V.ctx = x; x.setTransform(k, 0, 0, k, 0, 0); D.when = 2; if (D.t >= 0) D.t = 60; SCENES[D.scene].draw && ready(D.scene, D); x.drawImage(back, 0, 0, U, U); SCENES[D.scene].draw(D); thread(x, edging(), DYE.rani, 9); x.setTransform(1, 0, 0, 1, 0, 0);
-  V.ctx = was.c; sheets[G.m] = c; quilt = null; D.t = D.t >= 0 ? 60 : D.t;
+function photo(D, k) { // a finished patch, drawn once
+  var c = canvas(U * k, U * k), x = c.getContext('2d'); D.keep = 1; D.undo = 0; if (D.job) { D.given = String(D.job.answer); D.good = true; D.t = 60; } D.when = D.at + 9;
+  onto(x, c.width / U, 2, function (x, k) { ready(D.scene, D); SCENES[D.scene].back(x, D, k); SCENES[D.scene].draw(D); thread(x, edging(), DYE.rani, 9); }); return c;
 }
+function snap() { sheets[G.m] = photo(D, Math.min(.62, V.K)); quilt = null; back = scenery(D.scene); }
+function lastOf(rec, i) { // rebuild a finished patch from what was saved
+  var turn = G.turn; G.turn = rec.turn; var job = makeJob(rec.name, rec.size, rng(rec.seed), G); G.turn = turn;
+  if (rec.name === 'loan') return debt(job.n); var D = scene(rec.name, job, { year: G, unit: job.unit ? t(job.unit) : '' }); return D;
+}
+function debt(n) { return scene('debt', null, { year: G, names: [t('lender'), t('bank')], owe: { p: n.p, r: n.k * 100 / n.each } }); }
+export function sample(k) { // a whole finished quilt, for the start screen
+  var was = [G, sheets, V.w, V.h], i, c; G = { place: 20, year: 1972, rain: rainOf(20, 1972), crop: 'millet', grain: 700, turn: 1 }; sheets = []; if (V.h > V.w) { V.w = 900; V.h = 1200; }
+  for (i = 0; i < 12; i++) sheets[i] = photo(lastOf({ name: JOBS[i], size: [1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 2, 2][i], seed: 40 + i, turn: i === 1 ? 0 : 1 }, i), k);
+  c = makeQuilt(k); G = was[0]; sheets = was[1]; V.w = was[2]; V.h = was[3]; return c;
+}
+
+// ---- saving: the year is remembered after every sum ----
+var box_ = { get: function () { return null; }, set: function () {} };
+export function store(b) { box_ = b; }
+function save() { var s = { v: 1, place: G.place, year: G.year, seed: G.seed, crop: G.crop, chosen: G.chosen, m: G.m, turn: G.turn, heard: G.heard, done: G.done, log: G.log, pulled: G.pulled, grain: G.grain, reaped: G.reaped, last: G.lastAnswer, sizes: [G.lastSize, G.lastFirst] }; box_.set(JSON.stringify(s)); }
+export function saved() { try { var s = JSON.parse(box_.get() || 'null'); return s && s.v === 1 && rainOf(s.place, s.year) && (s.m > 0 || s.turn > 0) && s.m < 12 ? s : null; } catch (e) { return null; } }
 export function verdict(place, year) { var r = rainOf(place, year), q = monsoon(r) / monsoon(normal(place)); return q <= .75 ? 'drought' : q >= 1.2 ? 'flood' : 'usual'; }
 function finale() {
   mode = 'end'; panel('none'); $('play').hidden = true; G.over = 1; fly(far(), 1.8, function () { flutter = now; D = null; }); snd.finish(); after(1.2, function () { snd.finish(); });
@@ -187,19 +216,26 @@ export function keep() { // the quilt as a picture
 var act = null;
 function panel(kind, html, go, cls, word) {
   $('panel').hidden = kind === 'none'; $('panel').className = kind; $('ask').hidden = kind !== 'ask' && kind !== 'watch'; $('keys').hidden = kind !== 'ask'; $('pick').hidden = kind !== 'choose'; $('slip').hidden = kind !== 'slip' && kind !== 'go'; act = go || null;
-  if (kind === 'choose') $('pick').firstElementChild.textContent = t('choose');
+  if (kind === 'choose') { $('pick').firstElementChild.textContent = t('choose'); ORDER.forEach(function (k, i) { var b = $('pick').getElementsByTagName('button')[i]; b.textContent = t(k); b.onclick = function () { choose(k); }; }); }
   if (kind === 'slip' || kind === 'go') { $('note').innerHTML = kind === 'go' ? '<p class="' + (cls === 'good' ? 'big yes' : 'say') + '">' + (cls === 'good' ? html : pretty(html)) + '</p>' : html; $('next').textContent = word || t('go'); $('slip').className = cls || ''; try { $('next').focus({ preventScroll: true }); } catch (e) {} }
   if (kind === 'ask') { $('k-slash').hidden = !D.job.frac; $('k-minus').hidden = !D.job.sign; }
 }
 export function pressNext() { snd.wake(); snd.press(); var g = act; act = null; if (g) g(); }
-export function choose(k) { if (!D || D.scene !== 'choose' || D.pick) return; snd.wake(); D.pick = k; D.at = now; G.crop = k; G.chosen = 1; snd.pluck(5); after(.8, next); }
+export function choose(k) { if (!D || D.scene !== 'choose' || D.pick) return; snd.wake(); D.pick = k; D.at = now; G.crop = k; G.chosen = 1; snd.pluck(5); buzz(12); after(.8, next); }
+function buzz(p) { try { if (navigator.vibrate && !V.calm) navigator.vibrate(p); } catch (e) {} }
 
 // ---- fingers ----
-export function down(x, y) { snd.wake(); grab(x, y); if (mode === 'hero') { hero.H.held = 1; hero.H.x = x; hero.H.y = y; hero.H.far = 0; } else if (D && D.scene === 'choose') { var q = (x - rect.x) / rect.s, r = (y - rect.y) / rect.s; if (q > 0 && q < 1 && r > .3 && r < 1) choose(ORDER[clamp(Math.floor(q * 3), 0, 2)]); } }
+var near = -1; function closer(x, y) { // at the end, touch a patch to look at it again
+  if (near >= 0) { near = -1; fly(far(), .7, function () { flutter = now; }); snd.swish(); return; } if (to || !flutter) return; var i, p, q = (x - cam.x) / cam.z, r = (y - cam.y) / cam.z;
+  for (i = 0; i < 12; i++) { p = spot(i); if (q > p[0] && q < p[0] + U && r > p[1] && r < p[1] + U) { var f = far(), w = whole(), W = w[0] * f.z, s = Math.min(V.h - 80, W, V.w - 24), z = s / U; near = i; flutter = 0; fly({ x: f.x + W / 2 - (p[0] + U / 2) * z, y: Math.max(46, Math.min(f.y + w[1] * f.z / 2, V.h / 2) - s / 2) - p[1] * z, z: z }, .7); snd.swish(); return; } }
+}
+export function hover(x, y, dx, dy) { if (mode === 'play') { brush(x, y, dx, dy); tail.x = x; tail.y = y; tail.on = 1; } else if (mode === 'hero') brush(x, y, dx * .6, dy * .6); }
+export function unhover() { tail.on = 0; }
+export function down(x, y) { snd.wake(); if (mode === 'end') { closer(x, y); return; } grab(x, y); if (mode === 'hero') { hero.H.held = 1; hero.H.x = x; hero.H.y = y; hero.H.far = 0; } else if (D && D.scene === 'choose') { var q = (x - rect.x) / rect.s, r = (y - rect.y) / rect.s; if (q > 0 && q < 1 && r > .3 && r < 1) choose(ORDER[clamp(Math.floor(q * 3), 0, 2)]); } }
 export function move(x, y) { drag(x, y); var H = hero.H; if (mode === 'hero' && H.held && !H.done) { H.far += Math.abs(x - H.x) + Math.abs(y - H.y); H.x = x; H.y = y; if (H.far > 8) { H.auto = 0; hero.pullTo(x, y); } } }
 export function up() { drop(); if (mode === 'hero') { if (hero.H.held && hero.H.far < 9 && !hero.H.done) hero.H.auto = 1; else if (hero.H.held && !hero.H.done && hero.H.to > .5) hero.H.auto = 1; hero.H.held = 0; hero.release(); } }
 export function auto() { if (mode === 'hero') hero.H.auto = 1; }
 export function where() { return mode; }
-export function relang() { edgeSeg = edgeSeg; quilt = null; forget(); if (mode === 'hero') hero.layout(t('pull')[0], t('pull')[1]); else { if (D) { D.words = { months: t('months') }; if (D.job) { D.unit = D.job.unit ? t(D.job.unit) : ''; ask(); } if (D.names) D.names = ORDER.map(function (k) { return t(k); }); } } }
+export function relang() { quilt = null; forget(); if (mode === 'hero') hero.layout(t('pull')[0], t('pull')[1]); else { if (D) { D.words = { months: t('months') }; if (D.job) { D.unit = D.job.unit ? t(D.job.unit) : ''; ask(); } if (D.names) D.names = ORDER.map(function (k) { return t(k); }); } } }
 export function debug() { return { G: G, D: D, mode: mode, rect: rect }; }
 export function init(cv) { mount(cv); hero.H.onDone = function () { $('go').hidden = false; }; }

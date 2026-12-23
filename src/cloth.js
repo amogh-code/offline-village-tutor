@@ -258,9 +258,10 @@ export function letters(ctx, text, x, y, px, font, color, o, k) {
   q.globalCompositeOperation = 'source-atop';
   if (o.print) { q.save(); q.scale(1 / k, 1 / k); q.globalAlpha = o.ink || .5; q.fillStyle = q.createPattern(printTile(o.print, o.printColor || mix(color, DYE.kora, .7), px * .2 * k), 'repeat'); q.fillRect(0, 0, W * k, H * k); q.restore(); }
   q.save(); q.scale(1 / k, 1 / k); q.fillStyle = q.createPattern(weave(), 'repeat'); q.fillRect(0, 0, W * k, H * k); q.restore();
-  q.strokeStyle = 'rgba(20,6,10,.30)'; q.lineWidth = px * .03; q.strokeText(text, pad, px * 1.245);
+  q.strokeStyle = 'rgba(20,6,10,.30)'; q.lineWidth = px * .025; q.strokeText(text, pad, px * 1.245);
+  // a running stitch just inside the edge
+  if (q.setLineDash && px * k > 110) { q.setLineDash([px * .055, px * .05]); q.lineWidth = Math.max(px * .046, 3 / k); q.lineCap = 'butt'; q.strokeStyle = o.edge || mix(color, light(color) ? DYE.mitti : '#ffffff', .5); q.strokeText(text, pad, px * 1.25); }
   q.globalCompositeOperation = 'source-over';
-  if (q.setLineDash) { q.setLineDash([px * .016, px * .058]); q.lineWidth = px * .062; q.lineCap = 'butt'; q.strokeStyle = o.edge || (light(color) ? DYE.neel : DYE.kora); q.strokeText(text, pad, px * 1.25); }
   var ox = o.align === 'center' ? -tw / 2 : o.align === 'right' ? -tw : 0;
   ctx.save(); ctx.fillStyle = 'rgba(24,8,12,.30)'; ctx.font = px + 'px ' + font; ctx.textBaseline = 'alphabetic'; ctx.fillText(text, x + ox + px * .02, y + px * .045); ctx.restore();
   ctx.drawImage(c, x + ox - pad, y - px * 1.25, W, H);

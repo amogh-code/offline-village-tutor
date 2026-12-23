@@ -30,13 +30,13 @@ export function layout(word1, word2) {
   var ctx = V.ctx; ctx.font = '750 100px ' + V.font; var a = ctx.measureText(word1).width, b = ctx.measureText(word2).width;
   // letters
   H.words = canvas(w * V.d, h * V.d); var x = H.words.getContext('2d'); x.scale(V.d, V.d); var base;
-  if (tall) { var px = Math.min((w - 36) / Math.max(a, b) * 100, h * .15); base = Math.max(66, h * .1) + px * .8; letters(x, word1, w / 2, base, px, V.font, DYE.lal, { align: 'center', print: 'buti', ink: .5 }, V.d); letters(x, word2, w / 2, base + px * .98, px, V.font, DYE.neel, { align: 'center', print: 'dots', ink: .35 }, V.d); H.low = base + px * 1.3; }
-  else { var gap = 24, s = Math.min((w * .86) / (a + b + gap) * 100, h * .28), tw = (a + b + gap) * s / 100, X = (w - tw) / 2; base = Math.max(74, h * .12) + s * .8; letters(x, word1, X, base, s, V.font, DYE.lal, { print: 'buti', ink: .5 }, V.d); letters(x, word2, X + (a + gap) * s / 100, base, s, V.font, DYE.neel, { print: 'dots', ink: .35 }, V.d); H.low = base + s * .4; }
+  if (tall) { var px = Math.min((w - 36) / Math.max(a, b) * 100, h * .15); base = Math.max(66, h * .1) + px * .8; letters(x, word1, w / 2, base, px, V.font, DYE.lal, { align: 'center', print: 'buti', ink: .28 }, V.d); letters(x, word2, w / 2, base + px * .98, px, V.font, DYE.neel, { align: 'center', print: 'dots', ink: .2 }, V.d); H.low = base + px * 1.3; }
+  else { var gap = 24, s = Math.min((w * .86) / (a + b + gap) * 100, h * .28), tw = (a + b + gap) * s / 100, X = (w - tw) / 2; base = Math.max(74, h * .12) + s * .8; letters(x, word1, X, base, s, V.font, DYE.lal, { print: 'buti', ink: .28 }, V.d); letters(x, word2, X + (a + gap) * s / 100, base, s, V.font, DYE.neel, { print: 'dots', ink: .2 }, V.d); H.low = base + s * .4; }
   // the line the needle follows, in css pixels
   var y1, y2, P = [];
   if (tall) { y1 = H.low + (h - 74 - H.low) * .47; y2 = h - 84; var r = (y2 - y1) / 2; P = [w * .1, y1 + 8, w * .3, y1 - 10, w * .55, y1 + 8, w * .78, y1 - 4]; for (i = 0; i <= 8; i++) { var q = -1.5708 + i / 8 * 3.1416; P.push(w * .82 + Math.cos(q) * Math.min(r, w * .13), y1 + r + Math.sin(q) * r); } P.push(w * .6, y2 + 6, w * .4, y2 - 8, w * .2, y2 + 4, w * .1, y2 - 60 * 0); }
   else { y1 = h - Math.max(84, h * .13); P = [w * .06, y1 - 6, w * .2, y1 + 12, w * .38, y1 - 14, w * .56, y1 + 10, w * .74, y1 - 14, w * .94, y1 + 4]; }
-  H.path = smooth(P, false, 14); H.len = [0]; for (i = 2; i < H.path.length; i += 2) { var dx = H.path[i] - H.path[i - 2], dy = H.path[i + 1] - H.path[i - 1]; H.len.push(H.len[H.len.length - 1] + Math.sqrt(dx * dx + dy * dy)); }
+  H.mid = y1 + 58; H.path = smooth(P, false, 14); H.len = [0]; for (i = 2; i < H.path.length; i += 2) { var dx = H.path[i] - H.path[i - 2], dy = H.path[i + 1] - H.path[i - 1]; H.len.push(H.len[H.len.length - 1] + Math.sqrt(dx * dx + dy * dy)); }
   H.total = H.len[H.len.length - 1]; var L = clamp(18 * m, 9, 17); H.segs = run(H.path, L, L * .62); H.w = Math.max(3.4, 6 * m);
   var on = function (u, dy, sp, k, z) { return { u: u, dy: dy || 0, s: sp, k: k || 1, z: z || 0, at: 0 }; }, F = C, W = F.who;
   if (tall) H.items = [

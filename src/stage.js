@@ -28,6 +28,7 @@ export function drag(x, y) {
 }
 export function drop() { pull.on = 0; pull.tx = pull.ty = 0; }
 export function isPulled() { return pull.live; }
+export function brush(x, y, dx, dy) { if (pull.on) return; pull.x = x; pull.y = y; pull.vx += clamp(dx, -30, 30) * 7; pull.vy += clamp(dy, -30, 30) * 7; pull.live = 1; } // a mouse passing over the cloth
 export function poke(x, y, dx, dy) { pull.x = x; pull.y = y; pull.dx = dx; pull.dy = dy; pull.vx = pull.vy = 0; pull.on = 0; pull.tx = pull.ty = 0; pull.live = 1; }
 export function tick(dt) {
   if (!pull.live) return;
@@ -84,7 +85,7 @@ Spring.prototype.still = function () { return Math.abs(this.to - this.v) < .001 
 // Quilted cloth that repeats, for anything bigger than a patch.
 var tiles = {};
 export function quilting(color, k, st) {
-  var id = color + k.toFixed(2); if (tiles[id]) return tiles[id];
+  var id = color + k.toFixed(2) + (st || ''); if (tiles[id]) return tiles[id];
   var n = 240, c = canvas(n * k, n * k), x = c.getContext('2d'), kk = c.width / n; x.scale(kk, kk);
   x.fillStyle = color; x.fillRect(0, 0, n, n);
   var r = rng(4), seg = [];

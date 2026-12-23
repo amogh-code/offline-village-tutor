@@ -5,9 +5,9 @@ const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), b64
 const out = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'iife', write: false, target: 'es2017', charset: 'utf8' });
 const old = ts.transpileModule(out.outputFiles[0].text, { compilerOptions: { target: ts.ScriptTarget.ES5, lib: ['es5'], ignoreDeprecations: '5.0' } }).outputText;
 const js = (await minify(old, { ecma: 5, compress: { passes: 2 }, mangle: true, format: { ascii_only: false } })).code.replace(/<\/script/g, '<\\/script');
-const css = read('src/style.css').replace('/*Quilt*/', () => b64('fonts/Quilt.woff')).replace('/*QuiltK*/', () => b64('fonts/QuiltK.woff')).replace(/\n/g, '');
+const css = read('src/style.css').replace(/\n/g, ''), fonts = read('src/fonts.css').replace('/*Quilt*/', () => b64('fonts/Quilt.woff')).replace('/*QuiltK*/', () => b64('fonts/QuiltK.woff')).replace(/\n/g, '');
 const sign = read('src/signature.js');
-const page = (extra, tail) => read('src/page.html').replace('/*CSS*/', () => css).replace('/*JS*/', () => extra + js).replace('<!--SIGN-->', () => tail);
+const page = (extra, tail) => read('src/page.html').replace('/*CSS*/', () => css).replace('/*FONTS*/', () => fonts).replace('/*JS*/', () => extra + js).replace('<!--SIGN-->', () => tail);
 const pocket = page('window.POCKET=1;', '<script>' + sign.replace(/<\/script/g, '<\\/script') + '</script>');
 writeFileSync('village-quilt.html', pocket);
 const kb = Math.round(Buffer.byteLength(pocket) / 1024);

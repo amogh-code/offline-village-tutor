@@ -86,8 +86,8 @@ SCENES.sow = {
     var at = function (i) { return [g.x + (i % n.c + .5) * g.s, g.y + (Math.floor(i / n.c) + .5) * g.s]; };
     folk(1, 128, 296 + hop(D, 0), .82, D.good ? 1 : D.a > 0 ? -.7 : .5, D.good ? UP : GIVE);
     put(sackS(120), 900, 262, 1);
-    fill(D, N, at, seedS(Math.max(7, r * .8), col), hole(Math.max(8, r)), heap(890, 326, 200, Math.max(11, r * .8)), 1);
-    if (D.good && D.a > .1) for (i = 0; i < N; i++) { var p = at(i), v = pop((D.a - .1) * 1.1 - (i % n.c + Math.floor(i / n.c)) * .03); if (v > 0) put(sproutS(Math.max(24, Math.min(90, g.s * .9)), .7, ''), p[0], p[1] + r * .2, v, V.calm ? 0 : Math.sin(D.when * 2 + i) * .06); }
+    fill(D, N, at, seedS(Math.max(7, r * .8), col), hole(Math.max(8, r)), heap(890, 326, 200, Math.max(11, r * .8)), D.good && D.a > .1 ? 1 - .8 * ease(D.a * 1.2) : 1);
+    if (D.good && D.a > .1) for (i = 0; i < N; i++) { var p = at(i), v = pop((D.a - .1) * 1.1 - (i % n.c + Math.floor(i / n.c)) * .03); if (v > 0) put(sproutS(Math.max(24, Math.min(110, g.s)), .7, ''), p[0], p[1] + r * .2, v, V.calm ? 0 : Math.sin(D.when * 2 + i) * .06); }
     if (D.help) { splits(V.ctx, g.x, g.x + g.w, n.c, 1, g.y - 10, g.y + g.h + 10); splits(V.ctx, g.y, g.y + g.h, n.r, 0, g.x - 10, g.x + g.w + 10); }
     putTag(n.c, g.x + g.w / 2, Math.max(270, g.y - 34), 42); putTag(n.r, Math.max(48, g.x - 42), g.y + g.h / 2, 42);
     if (D.a > 0 && !D.good && value(D.given) < N) { var q = at(Math.floor(value(D.given))), w = ease(D.a * 1.4); put(birdS(Math.sin(D.when * 14) * (1 - w) * .7), 1100 + (q[0] + 30 - 1100) * w, 100 + (q[1] - 20 - 100) * w, .9 * D.keep); }
@@ -224,7 +224,7 @@ SCENES.share = {
     }
     var left = clamp((n.a - dealt) / n.a, 0, 1), top = 318 - 200 * left;
     if (left > .003) { c.save(); c.beginPath(); c.moveTo(384, 320); c.lineTo(384, top + 10); for (i = 0; i <= 10; i++) c.lineTo(384 + 23.2 * i, top + 10 - Math.sin(i / 10 * 3.14) * 16 * Math.min(1, left * 3)); c.lineTo(616, 320); c.closePath(); clothFill(c, '#DDA83A', { print: 'dots', size: 18, ink: .5, printColor: '#8C5A1C' }, V.K); c.restore(); }
-    putTag(n.a + ' ' + D.unit, 500, 40, 50); folk(4, 220, 398 + hop(D, 1), .98, D.good ? 1 : D.a > 0 ? -.6 : .5, D.good ? UP : GIVE); folk(3, 790, 398 + hop(D, 2), .98, D.good ? 1 : D.a > 0 ? -.6 : .5, D.good ? UP : LEFT);
+    putTag(n.a + ' ' + D.unit, 500, 74, 50); folk(4, 220, 398 + hop(D, 1), .98, D.good ? 1 : D.a > 0 ? -.6 : .5, D.good ? UP : GIVE); folk(3, 790, 398 + hop(D, 2), .98, D.good ? 1 : D.a > 0 ? -.6 : .5, D.good ? UP : LEFT);
     if (D.t >= 0) my(D, 790, 156, 50);
     if (D.a > 0 && !D.good && v < q) putTag('+' + round(n.a - v * n.b), 500, 212, 56, P, '#fff', pop(D.a * 2) * D.keep);
   }

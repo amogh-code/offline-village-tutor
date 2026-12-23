@@ -9,12 +9,16 @@ import { LANGS, setLang, lang, t, explain, VOICE } from './words.js';
 import { BUGS, readMistake, solve } from './wrong.js';
 import { PLACES, FIRST, LAST, rainOf, monsoon, normal } from './rain.js';
 import { rng } from './rng.js';
+import { Mini, scene, onto } from './mini.js';
+import { newLearner, hear } from './learner.js';
+import { CROPS, grow } from './crop.js';
+import { needle } from './shapes.js';
 
 function $(id) { return document.getElementById(id); }
 function each(q, g) { var l = document.querySelectorAll(q); for (var i = 0; i < l.length; i++) g(l[i], i); }
 function on(el, ev, g) { el.addEventListener(ev, g); }
 function make(tag, html, cls) { var e = document.createElement(tag); if (html != null) e.innerHTML = html; if (cls) e.className = cls; return e; }
-function saved(k, v) { try { if (v == null) return localStorage.getItem('quilt.' + k); localStorage.setItem('quilt.' + k, v); } catch (e) {} return null; }
+function saved(k, v) { try { if (v === '') { localStorage.removeItem('quilt.' + k); return null; } if (v == null) return localStorage.getItem('quilt.' + k); localStorage.setItem('quilt.' + k, v); } catch (e) {} return null; }
 var FONT = 'Quilt,QuiltK,sans-serif', DPR = Math.min(2, window.devicePixelRatio || 1); V.font = FONT;
 
 // ---- fingers: touch, mouse, or pen, on browsers old and new ----
@@ -30,19 +34,56 @@ function fingers(el, down, move, up, keep) {
 
 // ---- languages ----
 function paintWords() {
-  document.documentElement.lang = lang(); document.title = 'The Village Quilt';
-  each('[data-t]', function (e) { if (e.className === 'cut-out') heading(e); else e.textContent = t(e.getAttribute('data-t')); });
-  $('go').textContent = t('go'); $('keep').textContent = t('keep'); $('again').textContent = t('again'); $('sewyear').textContent = t('pickGo'); $('file').textContent = t('pocketB'); $('kb').textContent = t('pocketS', { kb: window.KB || 400 });
-  $('say').setAttribute('aria-label', t('say')); $('hush').setAttribute('aria-label', t('sound')); $('out').setAttribute('aria-label', t('back')); $('n1').textContent = t('know')[0]; $('n2').textContent = t('know')[1]; $('n3').textContent = t('know')[2];
+  document.documentElement.lang = lang(); chitN = -1; dotStep = -1;
+  each('[data-t]', function (e) { if (e.className.indexOf('cut-out') >= 0) heading(e); else e.textContent = t(e.getAttribute('data-t')); });
+  $('go').textContent = t('go'); $('keep').textContent = t('keep'); $('again').textContent = t('again'); $('sewyear').textContent = t('pickGo'); $('file').textContent = t('pocketB'); $('skip').textContent = old() ? t('carry', { m: t('months')[old().m % 12] }) : t('skip'); $('sewit').textContent = t('sew'); $('howout').setAttribute('aria-label', t('close')); each('.three figcaption', function (f, i) { f.textContent = t('do3')[i]; }); $('lims').innerHTML = ''; t('howLims').forEach(function (l) { $('lims').appendChild(make('li', l)); }); $('kb').textContent = t('pocketS', { kb: window.KB || 400 });
+  $('say').setAttribute('aria-label', t('say')); each('.hush', function (h) { h.setAttribute('aria-label', t('sound')); }); $('out').setAttribute('aria-label', t('back')); $('n1').textContent = t('know')[0]; $('n2').textContent = t('know')[1]; $('n3').textContent = t('know')[2];
   each('#tongues button', function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === lang()); }); toy(); years(); 
 }
 function heading(e) { // a heading cut out of cloth; the words stay there for screen readers
-  var text = t(e.getAttribute('data-t')), w = Math.min(900, $('more').clientWidth - 24), px = w < 600 ? 50 : 84, m = canvas(4, 4).getContext('2d'), lines = [''], color = e.getAttribute('data-ink'); m.font = '750 ' + px + 'px ' + FONT;
+  var text = t(e.getAttribute('data-t')), w = Math.min(window.innerWidth > 1500 ? 1400 : 1000, window.innerWidth - 28), P = (e.getAttribute('data-px') || '50,84').split(','), px = +P[w < 600 ? 0 : 1] * (window.innerWidth > 1500 && window.innerHeight > 860 ? 1.3 : 1) * (w >= 600 || w > 370 || P[0] > 48 ? 1 : .86) * (e.getAttribute('data-px') && window.innerHeight < 700 && w < 600 ? .8 : 1), m = canvas(4, 4).getContext('2d'), lines = [''], color = e.getAttribute('data-ink'); m.font = '750 ' + px + 'px ' + FONT;
   text.split(' ').forEach(function (word) { var i = lines.length - 1, s = lines[i] ? lines[i] + ' ' + word : word; if (lines[i] && m.measureText(s).width > w - px * .4) lines.push(word); else lines[i] = s; });
   var H = px * (lines.length * 1.02 + .5), c = canvas(w * DPR, H * DPR), x = c.getContext('2d'); x.scale(DPR, DPR); lines.forEach(function (l, i) { letters(x, l, w / 2, px * (.94 + i * 1.02), px, FONT, color, { align: 'center', print: i % 2 ? 'dots' : 'buti', ink: .4 }, DPR); });
   c.style.width = w + 'px'; c.setAttribute('aria-hidden', 'true'); e.innerHTML = ''; e.appendChild(make('span', text, 'unseen')); e.appendChild(c);
 }
 function speak(l) { setLang(l); saved('lang', l); paintWords(); game.relang(); }
+function old() { return game.saved(); }
+
+// ---- sound is off until it is asked for ----
+function sound(q) { snd.mute(!q); if (sound.once) saved('sound', q ? '1' : '0'); each('.hush', function (h) { h.className = 'round hush' + (q ? '' : ' quiet'); h.setAttribute('aria-pressed', q); }); if (q && sound.once) { snd.wake(); snd.pluck(4); } sound.once = 1; }
+
+// ---- the start screen, and how it works: small patches that play by themselves ----
+var minis = [], howMinis = [], reel = 0, chitN = -1, dots = null, dotStep = -1;
+var FIELD = { name: 'fence', n: { l: 6, w: 4 }, answer: 20, plan: [], ideas: [] }, ROWS = { name: 'sow', n: { r: 3, c: 4 }, answer: 12, plan: [], ideas: [] };
+function act(D, c, wait, given, len) { if (c < wait) { D.t = -1; D.given = null; D.good = false; D.keep = 1; return; } D.given = given; D.t = c - wait; D.good = +given === D.job.answer; D.keep = clamp((len - c) / .4, 0, 1); }
+function goes(kind) { return function (D, now) { var c = V.calm ? 4.4 : now % 6.4; if (kind === 0) act(D, c, 1.3, '12', 6.4); if (kind === 1) act(D, c, .7, '15', 6.4); if (kind === 2) { act(D, c, .3, '20', 6.9); return clamp((c - 2.7) / 2.2, 0, 1); } return 0; }; }
+function build() { // sized for this screen
+  var w = Math.min(window.innerWidth > 1500 ? 1360 : 1080, window.innerWidth), tall = window.innerHeight, px = Math.floor(w < 701 ? Math.min((w - 28) * .3, tall * .17) : Math.min(w * .25, tall * .31)); minis = [];
+  each('.three canvas', function (c, i) { minis.push(new Mini(c, px, DPR, scene(i ? 'fence' : 'sow', i ? FIELD : ROWS), goes(i))); });
+  var g = $('gift'), k = (w < 701 ? 104 : 150) * DPR / 3500; if (!build.quilt) build.quilt = 1; setTimeout(function () { var q = game.sample(k * 1.6); g.width = q.width; g.height = q.height; g.style.width = (w < 701 ? 104 : 168) + 'px'; g.getContext('2d').drawImage(q, 0, 0); }, 60);
+  var W = Math.min(300, w - 60); howMinis = [new Mini($('h0'), W, DPR, scene('fence', FIELD), goes(1))];
+  var y = rainOf(pick.place, 1972), cr = {}; Object.keys(CROPS).forEach(function (k) { cr[k] = grow(k, y); }); howMinis.push(new Mini($('h4'), W, DPR, scene('harvest', null, { crops: cr, year: { crop: 'millet' } }), function () { return 0; })); dotStep = -1; rainRows(W);
+}
+function rainRows(W) { // one stitch for each centimetre, a row for each month
+  var c = $('h3'), x, y = rainOf(pick.place, 1972), k, i, seg; c.width = W * DPR; c.height = W * DPR; c.style.width = c.style.height = W + 'px'; x = c.getContext('2d'); x.scale(W * DPR / 300, W * DPR / 300); x.fillStyle = '#F4EDDC'; x.fillRect(0, 0, 300, 300); x.font = '700 15px ' + FONT; x.fillStyle = '#22336B'; x.textAlign = 'center'; x.fillText('Marathwada 1972', 150, 26); x.font = '700 13px ' + FONT; x.textAlign = 'left';
+  for (i = 0; i < 12; i++) { var m = (i + 5) % 12, n = Math.round(y[m] / 10), Y = 50 + i * 20.5; x.fillStyle = '#22336B'; x.fillText(t('months')[i], 14, Y + 4); seg = []; for (k = 0; k < n; k++) seg.push(104 + k * 13, Y, 104 + k * 13 + 8, Y); if (seg.length) thread(x, seg, '#2C5FB3', 4); }
+}
+var TOLD = [['sow', 1, true], ['rain', 1, true], ['fence', 2, true], ['share', 2, false], ['bazaar', 1, true], ['roti', 2, false], ['tree', 1, true]];
+function crowd(now) { // the thousand learners, easy sums on the left, hard on the right
+  var st = V.calm ? 5 : Math.floor(now / 1.1) % 9, i; if (st === dotStep) return; if (!dots || st < dotStep || dotStep < 0) dots = newLearner(7); for (i = Math.max(0, dotStep + (st < dotStep ? -99 : 0)); i < Math.min(st, TOLD.length); i++) if (i >= (st < dotStep || dotStep < 0 ? 0 : dotStep)) hear(dots, TOLD[i][0], TOLD[i][1], TOLD[i][2]); dotStep = st;
+  var c = $('h2'), W = Math.min(300, window.innerWidth - 60), x, r = rng(3), top = 0; c.width = W * DPR; c.height = W * DPR; c.style.width = c.style.height = W + 'px'; x = c.getContext('2d'); x.scale(W * DPR / 300, W * DPR / 300); x.fillStyle = '#331631'; x.fillRect(0, 0, 300, 300); dots.forEach(function (d) { top = Math.max(top, d.w); });
+  dots.forEach(function (d) { var X = 16 + d.t / 8.5 * 268, Y = 18 + r() * 214, a = Math.sqrt(d.w / top); x.globalAlpha = .12 + .88 * a; x.fillStyle = a > .5 ? '#F2B71F' : '#E9A3C4'; x.beginPath(); x.arc(X, Y, 1.1 + 3.1 * a, 0, 7); x.fill(); }); x.globalAlpha = 1; x.fillStyle = '#F4EDDC'; x.font = '700 16px ' + FONT; x.textAlign = 'left'; x.fillText('2 + 3', 14, 270); x.textAlign = 'right'; x.fillText('4x + 9 = 2x + 37', 286, 270); x.textAlign = 'center'; for (i = 0; i < TOLD.length; i++) { x.beginPath(); x.arc(150 + (i - 3) * 16, 288, 5, 0, 7); x.fillStyle = i < st ? (TOLD[i][2] ? '#7FB069' : '#DB1F78') : 'rgba(255,255,255,.25)'; x.fill(); }
+}
+function chits(now) { var L = [35, 30, 79, 34], i = V.calm ? 0 : Math.floor(now / 2.6) % L.length; if (i === chitN) return; chitN = i; each('.chit', function (c) { c.innerHTML = '52 − 27 = <u>' + (c.parentNode.className === 'clue' ? 35 : L[i]) + '</u>'; }); $('hwhy').textContent = explain(readMistake([['sub', 52, 27]], L[i], []), {}) || ''; }
+function play(ms) {
+  var s = !$('start').hidden, h = !$('how').hidden; if (!s && !h) { reel = 0; return; } requestAnimationFrame(play); var now = ms / 1000; chits(now);
+  (s ? minis : []).forEach(function (m) { m.draw(now); }); if (h) { var top = $('how').scrollTop, H = window.innerHeight; howMinis.forEach(function (m) { var y = m.cv.offsetTop; if (y < top + H && y + 320 > top) m.draw(now); }); crowd(now); }
+}
+function reels() { if (!reel) { reel = 1; requestAnimationFrame(play); } }
+function cover(id) { $(id).hidden = false; $(id).className = 'over'; $(id).scrollTop = 0; $('tongues').hidden = id === 'how'; document.body.className = (document.body.className.replace(/ ?covered/, '') + ' covered').trim(); game.run_(false); reels(); }
+function uncover(id, then) { var e = $(id); e.className = 'over gone'; e.scrollTop = 0; $('tongues').hidden = false; setTimeout(function () { e.hidden = true; if ($('start').hidden && $('how').hidden) { document.body.className = document.body.className.replace(/ ?covered/, '').trim(); game.run_(true); } if (then) then(); }, V.calm ? 0 : 620); if (id === 'start') { document.body.className = document.body.className.replace(/ ?covered/, '').trim(); game.run_(true); } }
+function peek(e) { if (window.Amogh && Amogh.tuck) Amogh.tuck(e.scrollTop > 40 && e.scrollTop < e.scrollHeight - e.clientHeight - 40); }
+function route() { if (location.hash === '#how') { if ($('how').hidden) cover('how'); } else if (!$('how').hidden) uncover('how'); }
 
 // ---- the mistake toy ----
 var SUMS = { sub: [[52, 27], [305, 148], [64, 38], [500, 263], [71, 46]], add: [[47, 38], [586, 257], [68, 75], [29, 6]], mul: [[36, 4], [24, 13], [70, 8], [47, 8]], div: [[612, 6], [84, 4], [96, 8], [420, 7]] }, SG = { add: '+', sub: '−', mul: '×', div: '÷' }, toyAt = { op: 'sub', i: 0 };
@@ -93,28 +134,28 @@ function pocket(ms) {
 function tuckIn(v) { slide.to = v; if (!pocketOn) { pocketOn = 1; requestAnimationFrame(pocket); } }
 
 // ---- set up ----
-function placeGo() { $('go').style.top = (V.h - (hero.H.tall ? 34 : 40)) + 'px'; }
-function lay() { var h = $('stage').clientHeight; game.resize(); placeGo(); if (!document.body.className) { each('.cut-out', heading); years(); } }
+function placeGo() { $('go').style.top = (hero.H.tall ? hero.H.mid : V.h - 44) + 'px'; }
+var wasW = 0; function lay() { game.resize(); placeGo(); if (window.innerWidth !== wasW) { wasW = window.innerWidth; each('.cut-out', heading); years(); build(); } }
 function begin() {
   var L = saved('lang') || (/^hi/.test(navigator.language) ? 'hi' : /^kn/.test(navigator.language) ? 'kn' : 'en'); setLang(L);
-  LANGS.forEach(function (l) { var b = make('button', l[1]); b.setAttribute('data-l', l[0]); b.setAttribute('aria-label', l[2]); b.lang = l[0]; on(b, 'click', function () { snd.wake(); snd.press(); speak(l[0]); }); $('tongues').appendChild(b); });
+  var hush = make('button', $('hush').innerHTML, 'round hush'); on(hush, 'click', function () { sound(snd.muted()); }); $('hush').className = 'round hush'; $('tongues').appendChild(hush); LANGS.forEach(function (l) { var b = make('button', l[1]); b.setAttribute('data-l', l[0]); b.setAttribute('aria-label', l[2]); b.lang = l[0]; on(b, 'click', function () { snd.wake(); snd.press(); speak(l[0]); }); $('tongues').appendChild(b); });
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok', '/', '-'].forEach(function (k) {
     var b = make('button', k === 'back' ? '<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg>' : k === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M4 13l5 6L20 6"/></svg>' : k === '-' ? '−' : k, k === 'ok' ? 'ok' : k === '/' || k === '-' ? 'half' : ''); b.type = 'button';
     if (k === '/') b.id = 'k-slash'; if (k === '-') b.id = 'k-minus'; b.setAttribute('aria-label', k === 'ok' ? 'OK' : k); on(b, 'click', function () { snd.wake(); game.key(k); }); $('keys').appendChild(b); });
   $('keys').insertBefore($('k-slash'), $('keys').firstChild); $('keys').insertBefore($('k-minus'), $('keys').firstChild);
   ['sub', 'add', 'mul', 'div'].forEach(function (o) { var b = make('button', SG[o]); b.setAttribute('aria-pressed', o === toyAt.op); b.setAttribute('data-touch', ''); on(b, 'click', function () { snd.wake(); snd.press(); toyAt.op = o; toyAt.i = 0; each('#ops button', function (e) { e.setAttribute('aria-pressed', e === b); }); toy(); }); $('ops').appendChild(b); });
   PLACES.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).forEach(function (p) { var o = make('option', p[0]); o.value = p[1]; $('place').appendChild(o); }); pick.place = PLACES.indexOf('Marathwada') >= 0 ? PLACES.indexOf('Marathwada') : 20;
-  each('[data-cloth]', function (s) { var c = s.getAttribute('data-cloth'); s.style.backgroundColor = c; s.style.backgroundImage = 'url(' + quilting(c, DPR).toDataURL() + ')'; s.style.backgroundSize = '240px 240px'; });
-  document.body.style.backgroundImage = 'none';
+  each('[data-cloth]', function (s) { var c = s.getAttribute('data-cloth'); s.style.backgroundColor = c; s.style.backgroundImage = 'url(' + quilting(c, DPR, c === '#F4EDDC' ? 'rgba(190,160,110,.35)' : 'rgba(255,255,255,.22)').toDataURL() + ')'; s.style.backgroundSize = '240px 240px'; });
+  var gold = 'url(' + quilting(DYE.haldi, DPR, 'rgba(255,255,255,.3)').toDataURL() + ')'; ['panel', 'bar', 'start', 'how'].forEach(function (i) { $(i).style.backgroundImage = gold; $(i).style.backgroundSize = '240px 240px'; });
   game.init($('cv')); fingers($('stage'), game.down, game.move, game.up, function (x, y) { return game.where() !== 'hero' || hero.H.far > 8 && !hero.H.done && Math.abs(x - hero.H.sx) > 0; });
-  on($('go'), 'click', function () { game.begin(PLACES.indexOf('Marathwada'), 1972); }); on($('next'), 'click', game.pressNext); on($('out'), 'click', game.leave); on($('shut'), 'click', game.leave); on($('keep'), 'click', function () { snd.finish(); game.keep(); });
+  on($('go'), 'click', function () { game.begin(PLACES.indexOf('Marathwada'), 1972); }); on($('next'), 'click', game.pressNext); on($('out'), 'click', out); on($('shut'), 'click', out); on($('keep'), 'click', function () { snd.finish(); game.keep(); });
   on($('again'), 'click', function () { var r = rng(Date.now()), p, y; do { p = r.int(0, PLACES.length - 1); y = r.int(FIRST, LAST); } while (!rainOf(p, y)); game.begin(p, y); });
-  on($('hush'), 'click', function () { snd.mute(!snd.muted()); $('hush').className = 'round' + (snd.muted() ? ' quiet' : ''); if (!snd.muted()) snd.pluck(4); }); on($('say'), 'click', function () { snd.say(game.question(), VOICE[lang()]); });
+  on($('hush'), 'click', function () { sound(snd.muted()); }); on($('say'), 'click', function () { snd.say(game.question(), VOICE[lang()]); });
   on(document, 'keydown', function (e) {
-    var k = e.key, m = game.where(); if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, m = game.where(); if (e.ctrlKey || e.metaKey || e.altKey) return; if (!$('how').hidden) { if (k === 'Escape') location.hash = ''; return; } if (!$('start').hidden) { if (k === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); $('begin').click(); } return; }
     if (m === 'hero') { if ((k === 'Enter' || k === ' ') && (e.target === $('stage') || e.target === document.body)) { e.preventDefault(); snd.wake(); if (hero.H.done) $('go').click(); else game.auto(); } return; }
     if (m === 'end') { if (k === 'Escape') game.leave(); return; }
-    if (k === 'Backspace') { e.preventDefault(); game.key('back'); } else if (/^[0-9]$/.test(k)) { var q = document.querySelector('#pick:not([hidden])'); game.key(k); } else if (k === '/' || k === '-') { e.preventDefault(); game.key(k); } else if (k === '*' || k === '#') game.key(k === '#' ? '-' : '/'); else if (k === 'Escape') game.leave();
+    if (k === 'Backspace') { e.preventDefault(); game.key('back'); } else if (/^[0-9]$/.test(k)) { var q = document.querySelector('#pick:not([hidden])'); game.key(k); } else if (k === '/' || k === '-') { e.preventDefault(); game.key(k); } else if (k === '*' || k === '#') game.key(k === '#' ? '-' : '/'); else if (k === 'Escape') out(); else if (k === 'm' || k === 'M') sound(snd.muted());
     else if (k === 'Enter' && !(e.target.tagName === 'BUTTON' && e.target.id !== 'next')) { e.preventDefault(); game.key('Enter'); }
     else if (/^Arrow(Left|Down|Right|Up)$/.test(k)) game.choose({ ArrowLeft: 'rice', ArrowDown: 'peanut', ArrowUp: 'peanut', ArrowRight: 'millet' }[k]);
   });
@@ -126,10 +167,21 @@ function begin() {
   on($('sewyear'), 'click', function () { game.begin(pick.place, pick.year); });
   on($('file'), 'click', function () { tuckIn(1); snd.wake(); snd.good(); }); on($('phone'), 'click', function () { tuckIn(slide.to ? 0 : 1); snd.wake(); snd.swish(); });
   if (window.POCKET) $('pocket').hidden = true; requestAnimationFrame(pocket);
-  paintWords(); lay(); hero.reset(false); game.run_(true); document.body.setAttribute('data-ready', '1');
+  function out() { game.leave(); placeGo(); paintWords(); }
+  game.store({ get: function () { return saved('year'); }, set: function (v) { saved('year', v); } });
+  on($('begin'), 'click', function () { snd.wake(); hero.reset(false); $('go').hidden = true; uncover('start', function () { $('stage').focus({ preventScroll: true }); }); saved('seen', '1'); });
+  on($('skip'), 'click', function () { var o = old(); uncover('start'); if (o) game.begin(o.place, o.year, o); else game.begin(PLACES.indexOf('Marathwada'), 1972); });
+  on($('howout'), 'click', function () { if (history.replaceState) { history.replaceState(null, '', location.pathname + location.search); route(); } else location.hash = ''; }); on(window, 'hashchange', route); ['how', 'start'].forEach(function (i) { on($(i), 'scroll', function () { peek($(i)); }); });
+  on($('sewit'), 'click', function () { snd.wake(); game.key('ok'); }); on($('ans'), 'click', function () { if (document.body.className.indexOf('mouse') >= 0) document.body.className = document.body.className.indexOf('typing') >= 0 ? document.body.className.replace(/ ?typing/, '') : document.body.className + ' typing'; });
+  // a mouse gets a needle to sew with, and no keypad in the way
+  if (window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    document.body.className += ' mouse'; var nc = canvas(48, 40), nx = nc.getContext('2d'); nx.translate(2, 36); nx.rotate(-.7); needle(nx, 42); var url = nc.toDataURL(), css = make('style', '.mouse.playing #stage{cursor:url(' + url + ') 2 36,crosshair}'); document.head.appendChild(css);
+    var lx = 0, ly = 0; on($('stage'), 'mousemove', function (e) { var r = $('stage').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; game.hover(x, y, x - lx, y - ly); lx = x; ly = y; }); on($('stage'), 'mouseleave', game.unhover);
+  }
+  sound(saved('sound') === '1'); paintWords(); lay(); hero.reset(false); document.body.setAttribute('data-ready', '1'); cover('start'); if (location.hash === '#how') route(); setTimeout(function () { var l = $('load'); if (l) l.parentNode.removeChild(l); }, 700);
   var late; on(window, 'resize', function () { clearTimeout(late); late = setTimeout(lay, 120); });
   // stop drawing when the quilt is out of sight
-  on(window, 'scroll', function () { if (game.where() === 'hero') game.run_((window.pageYOffset || 0) < V.h); });
+  on(window, 'scroll', function () { if (game.where() === 'hero' && $('start').hidden && $('how').hidden) game.run_((window.pageYOffset || 0) < V.h); });
   if (!window.POCKET && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 }
 window.quilt = game;

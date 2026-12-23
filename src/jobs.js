@@ -93,7 +93,8 @@ var MAKE = {
     var b = z < 2 ? 2 : 3, n = z === 0 ? 3 : z === 1 ? r.int(4, 5) : z === 2 ? r.int(3, 4) : 4, v = Math.pow(b, n), plan = [['mul', b, b]], i;
     for (i = 2; i < n; i++) plan.push(['mul', '#' + (i - 2), b]);
     var all = 0; for (i = 1; i <= n; i++) all += Math.pow(b, i);
-    if (z === 3) return { n: { b: b, n: n, all: 1 }, plan: [['add', 3, 9], ['add', '#0', 27], ['add', '#1', 81]], ideas: [idea('last-ring', v, 90), idea('times-not-power', b * n, 80), idea('ring-short', all - v, 60)] };
+    if (z === 3 && r() < .5) { b = 2; n = 5; v = 32; all = 62; }
+    if (z === 3) return { n: { b: b, n: n, all: 1 }, plan: b === 2 ? [['add', 2, 4], ['add', '#0', 8], ['add', '#1', 16], ['add', '#2', 32]] : [['add', 3, 9], ['add', '#0', 27], ['add', '#1', 81]], ideas: [idea('last-ring', v, 90), idea('times-not-power', b * n, 80), idea('ring-short', all - v, 60)] };
     return { n: { b: b, n: n }, plan: plan, ideas: [idea('times-not-power', b * n, 95), idea('ring-short', v / b, 70), idea('ring-more', v * b, 60), idea('all-rings', all, 50)] };
   }
 };

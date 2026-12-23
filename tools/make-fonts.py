@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import subset
 text = open('src/words.js', encoding='utf8').read() + open('src/page.html', encoding='utf8').read() if os.path.exists('src/page.html') else open('src/words.js', encoding='utf8').read()
-latin = ''.join(chr(c) for c in range(32, 127)) + '₹−×÷½¼¾⅓⅔·–—’‘“”…±√⅖⅕⅙⅜→←'
+latin = ''.join(chr(c) for c in range(32, 127)) + '₹−×÷½¼¾⅓⅔·–—’‘“”…±√⅖⅕⅙⅜→←↑↻↵–'
 deva = ''.join(sorted(set(c for c in text if '\u0900' <= c <= '\u097f'))) + '\u200d\u200c'
 knda = ''.join(sorted(set(c for c in text if '\u0c80' <= c <= '\u0cff'))) + '\u200d\u200c।'
 out = {}
