@@ -22,7 +22,8 @@ function grid() { return V.w < V.h ? [3, 4] : [4, 3]; }
 function spot(i) { var c = grid()[0]; return [RIM + (i % c) * (U + SASH), RIM + Math.floor(i / c) * (U + SASH)]; }
 function whole() { var g = grid(); return [RIM * 2 + g[0] * (U + SASH) - SASH, RIM * 2 + g[1] * (U + SASH) - SASH + 40]; }
 function aim(i) { var p = spot(i), z = rect.s / U; return { x: rect.x - p[0] * z, y: rect.y - p[1] * z, z: z }; }
-function far() { var q = whole(), top = mode === 'end' ? 20 : 54, room = V.h - top - (mode === 'end' ? Math.min(230, V.h * .3) : 60), wide = V.w > V.h, W = V.w - 24; if (wide && mode === 'end') { W = V.w - 380; room = V.h - 60; top = 30; } var z = Math.min(W / q[0], room / q[1]); return { x: (wide && mode === 'end' ? 16 + (W - q[0] * z) / 2 : (V.w - q[0] * z) / 2), y: top + (room - q[1] * z) / 2, z: z }; }
+function ending() { var e = $('end'), was = e.hidden, h; e.hidden = false; h = e.offsetHeight; e.hidden = was; return Math.min(h, V.h * .55); } // how much the last words need
+function far() { var q = whole(), top = mode === 'end' ? 20 : 54, room = V.h - top - (mode === 'end' ? V.w > V.h ? 0 : ending() + 10 : 60), wide = V.w > V.h, W = V.w - 24; if (wide && mode === 'end') { W = V.w - 380; room = V.h - 60; top = 30; } var z = Math.min(W / q[0], room / q[1]); return { x: (wide && mode === 'end' ? 16 + (W - q[0] * z) / 2 : (V.w - q[0] * z) / 2), y: top + (room - q[1] * z) / 2, z: z }; }
 function fly(target, secs, then) { from = { x: cam.x, y: cam.y, z: cam.z }; to = target; camAt = now; camFor = V.calm ? .01 : secs; camThen = then; }
 function moveCam() {
   if (!to) return; var p = clamp((now - camAt) / camFor, 0, 1), e = ease(p), z = from.z * Math.pow(to.z / from.z, e), f = Math.abs(to.z - from.z) < 1e-6 ? e : (z - from.z) / (to.z - from.z);
@@ -125,8 +126,11 @@ export function begin(place, year, old) {
   if (old) { ['seed', 'crop', 'chosen', 'm', 'turn', 'heard', 'done', 'log', 'pulled', 'grain', 'reaped'].forEach(function (k) { G[k] = old[k]; }); G.lastAnswer = old.last; G.lastSize = old.sizes[0]; G.lastFirst = old.sizes[1]; G.heard.forEach(function (h) { hear(G.kids, h[0], h[1], h[2]); }); G.done.forEach(function (d, i) { if (d) sheets[i] = photo(lastOf(d, i), Math.min(.4, V.K)); }); quilt = null; bar(); }
   after(V.calm ? .2 : 1.1, function () { mode = 'play'; month(1); fly(aim(G.m), 1.2); snd.swish(); });
 }
+export function single(name) { // one patch on its own: two sums, nothing saved
+  begin(PLACES.indexOf('Marathwada'), 1972); G.single = name; G.chosen = 1; G.crop = 'millet'; G.m = JOBS.indexOf(name); var c = {}; ORDER.forEach(function (k) { c[k] = grow(k, G.rain); }); G.reaped = c; G.kids = newLearner(7); bar();
+}
 export function leave() { snd.hush(); mode = 'hero'; D = null; wait = []; to = null; tail.on = 0; document.body.className = document.body.className.indexOf('mouse') >= 0 ? 'mouse' : ''; $('play').hidden = $('end').hidden = true; if (window.Amogh && Amogh.tuck) Amogh.tuck(false); resize(); hero.reset(true); $('go').hidden = false; }
-function bar() { $('when').innerHTML = ''; $('when').textContent = PLACES[G.place] + ' ' + G.year; var d = $('dots'), h = '', i; for (i = 0; i < 12; i++) h += '<i class="' + (i < G.m ? 'on' : i === G.m ? 'at' : '') + '"></i>'; d.innerHTML = h; d.setAttribute('aria-label', (G.m + 1) + ' / 12'); }
+function bar() { $('when').innerHTML = ''; $('when').textContent = G.single ? t('months')[G.m] : PLACES[G.place] + ' ' + G.year; var d = $('dots'), h = '', i; for (i = 0; i < 12; i++) h += '<i class="' + (i < G.m && !G.single ? 'on' : i === G.m ? 'at' : '') + '"></i>'; d.innerHTML = h; d.setAttribute('aria-label', (G.m + 1) + ' / 12'); }
 function month(first) {
   sew = 0; if (!first) G.turn = 0; bar();
   if (G.m === 0 && !G.chosen) { start('choose', { names: ORDER.map(function (k) { return t(k); }), pick: null }); panel('choose'); return; }
@@ -139,8 +143,11 @@ function setJob() {
   var job, tries = 0; do job = makeJob(name, z, rng(seed + tries * 97), G); while (tries++ < 20 && G.turn && String(job.answer) === G.lastAnswer); G.nextAnswer = String(job.answer); G.rec = { name: name, size: z, seed: seed + (tries - 1) * 97, turn: G.turn }; G.lastSize = z; start(name, { n: job.n, job: job, ans: job.answer, unit: job.unit ? t(job.unit) : '' }); G.tries = 0; typed = ''; ask(); panel('ask'); show();
 }
 export function question() {
-  if (!D || !D.job) return ''; var j = D.job, n = {}, k, mo = t('months'), nm = function (m) { return mo[(m + 7) % 12]; }, key = j.name; for (k in j.n) n[k] = j.n[k];
-  n.u = n.g = D.unit; n.e = '₹' + n.each; if (key === 'rain') { n.m1 = nm(n.m1); n.m2 = nm(n.m2); if (n.c != null) { n.m3 = nm(n.m3); key = 'rain3'; } }
+  return D && D.job ? wording(D.job, D.unit) : '';
+}
+export function wording(j, unit) { // a job, put into words
+  var n = {}, k, mo = t('months'), nm = function (m) { return mo[(m + 7) % 12]; }, key = j.name; for (k in j.n) n[k] = j.n[k];
+  n.u = n.g = unit; n.e = '₹' + n.each; if (key === 'rain') { n.m1 = nm(n.m1); n.m2 = nm(n.m2); if (n.c != null) { n.m3 = nm(n.m3); key = 'rain3'; } }
   if (key === 'level') n.m = nm(n.m); if (key === 'well' && j.sign) key = 'well2'; if (key === 'dance' && n.all) key = 'dance2';
   if (key === 'roti') { if (j.frac) { key = 'roti2'; n.f = n.a + '/' + n.b; n.g = n.c + '/' + n.d; } else n.f = n.t + '/' + n.d; }
   return t(key, n);
@@ -186,6 +193,7 @@ function done() {
 }
 function close() { // sew the patch down, stand back, move on
   panel('none'); sew = now; D.at = Math.min(D.at, now - 9); after(1.4, function () {
+    if (G.single) { snd.finish(); snap(); panel('go', t('oneDone'), function () { begin(G.place, G.year); }, 'good', t('wholeYear')); return; }
     snd.finish(); snap(); G.m++; G.turn = 0; if (G.m > 11) { box_.set(''); G.m = 11; bar(); finale(); return; } save(); bar();
     var i = G.m - 1; G.m = i; fly(far(), 1, function () { after(.45, function () { G.m = i + 1; D = null; month(); fly(aim(G.m), 1.1); snd.swish(); }); });
   });
@@ -209,12 +217,12 @@ export function sample(k) { // a whole finished quilt, for the start screen
 // ---- saving: the year is remembered after every sum ----
 var box_ = { get: function () { return null; }, set: function () {} };
 export function store(b) { box_ = b; }
-function save() { var s = { v: 1, place: G.place, year: G.year, seed: G.seed, crop: G.crop, chosen: G.chosen, m: G.m, turn: G.turn, heard: G.heard, done: G.done, log: G.log, pulled: G.pulled, grain: G.grain, reaped: G.reaped, last: G.lastAnswer, sizes: [G.lastSize, G.lastFirst] }; box_.set(JSON.stringify(s)); }
+function save() { if (G.single) return; var s = { v: 1, place: G.place, year: G.year, seed: G.seed, crop: G.crop, chosen: G.chosen, m: G.m, turn: G.turn, heard: G.heard, done: G.done, log: G.log, pulled: G.pulled, grain: G.grain, reaped: G.reaped, last: G.lastAnswer, sizes: [G.lastSize, G.lastFirst] }; box_.set(JSON.stringify(s)); }
 export function saved() { try { var s = JSON.parse(box_.get() || 'null'); return s && s.v === 1 && rainOf(s.place, s.year) && (s.m > 0 || s.turn > 0) && s.m < 12 ? s : null; } catch (e) { return null; } }
 export function verdict(place, year) { var r = rainOf(place, year), q = monsoon(r) / monsoon(normal(place)); return q <= .75 ? 'drought' : q >= 1.2 ? 'flood' : 'usual'; }
 function finale() {
-  mode = 'end'; panel('none'); $('play').hidden = true; G.over = 1; fly(far(), 1.8, function () { flutter = now; D = null; }); snd.finish(); after(1.2, function () { snd.finish(); });
-  $('where').textContent = PLACES[G.place] + ', ' + G.year; $('kind').textContent = t(verdict(G.place, G.year)); $('real').textContent = t('real'); after(1.6, function () { $('end').hidden = false; $('keep').focus(); });
+  mode = 'end'; panel('none'); $('play').hidden = true; G.over = 1; $('where').textContent = PLACES[G.place] + ', ' + G.year; $('kind').textContent = t(verdict(G.place, G.year)); $('real').textContent = t('real'); fly(far(), 1.8, function () { flutter = now; D = null; }); snd.finish(); after(1.2, function () { snd.finish(); });
+  after(1.6, function () { $('end').hidden = false; $('keep').focus(); });
 }
 export function keep() { // the quilt as a picture
   var q = whole(), k = 1500 / q[0], c = canvas(1500 + 120, q[1] * k + 250), x = c.getContext('2d'), im = makeQuilt(k); x.fillStyle = x.createPattern(quilting(DYE.haldi, 1.6), 'repeat'); x.fillRect(0, 0, c.width, c.height); x.fillStyle = 'rgba(24,8,12,.28)'; x.fillRect(72, 72, 1500 - 12, q[1] * k - 6); x.drawImage(im, 60, 56);

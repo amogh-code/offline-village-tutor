@@ -10,44 +10,16 @@
 <meta property="og:description" content="Pull the thread. A village year of maths, sewn on real rain. Works on any phone, with no internet.">
 <meta property="og:image" content="https://amogh-code.github.io/offline-village-tutor/shots/card.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F2B71F'/%3E%3Cpath d='M5 21 Q11 9 17 17 T28 11' fill='none' stroke='%23DB1F78' stroke-width='4' stroke-linecap='round' stroke-dasharray='6 5'/%3E%3C/svg%3E">
-<style>/*CSS*/</style>
+<!--STYLE-->
 </head>
-<body class="covered">
+<body data-page="play">
 <div id="load"><p>The Village Quilt</p><i></i></div>
 <noscript><p class="oops">This quilt needs JavaScript. Please turn it on, then open the page again.</p></noscript>
 <p class="oops" id="oops" hidden>This browser is too old to sew with. Try the page in Chrome or Firefox.</p>
-<div id="start" class="over" role="dialog" aria-label="The Village Quilt" hidden><div class="in">
-  <h1 class="name">The Village Quilt</h1>
-  <h2 class="cut-out" data-t="about" data-ink="#22336B" data-px="44,62"></h2>
-  <div class="three"><figure><canvas></canvas><figcaption></figcaption></figure><figure><canvas></canvas><figcaption></figcaption></figure><figure><canvas></canvas><figcaption></figcaption></figure></div>
-  <div class="two"><div class="clue"><p class="chit" aria-hidden="true"></p><p data-t="take"></p></div><div class="gift"><canvas id="gift"></canvas><div><p data-t="get"></p><p class="small" data-t="facts"></p></div></div></div>
-  <div class="act"><button id="begin" class="button rani" data-touch data-t="start"></button><button id="skip" class="button" data-touch></button><a class="plain" href="#how" data-t="how"></a></div>
-</div></div>
-<div id="how" class="over" role="dialog" aria-label="How it works" hidden><div class="in">
-  <button class="round" id="howout" data-touch><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 class="cut-out" data-t="how" data-ink="#A4243D" data-px="50,76"></h2>
-  <div class="row"><canvas id="h0"></canvas><p class="line" data-t="howIdea"></p></div>
-  <div class="row flip"><div class="case"><p class="chit"></p><p class="why" id="hwhy"></p></div><p class="line" data-t="how1"></p></div>
-  <div class="row"><canvas id="h2"></canvas><p class="line" data-t="how2"></p></div>
-  <div class="row flip"><canvas id="h3"></canvas><p class="line" data-t="how3"></p></div>
-  <div class="row"><canvas id="h4"></canvas><p class="line" data-t="how4"></p></div>
-  <h3 data-t="howLim"></h3><ul id="lims"></ul>
-  <h3 data-t="src"></h3><div lang="en" class="src"><ul>
-<li>Rain, 36 parts of India, 1901 to 2017: <a href="https://data.gov.in/resource/sub-divisional-monthly-rainfall-1901-2017">data.gov.in</a>, 4,162 full years</li>
-<li>42 wrong ways of subtracting, from 1,147 real pupils: <a href="https://apps.dtic.mil/sti/pdfs/ADA169361.pdf">VanLehn, Arithmetic Procedures Are Induced from Examples, 1985</a></li>
-<li>What rural children can do: <a href="https://asercentre.org/wp-content/uploads/2022/12/India.pdf">ASER 2024, Table 7</a></li>
-<li>Market sums and school sums: <a href="https://news.mit.edu/2025/study-shows-kids-use-different-math-skills-work-vs-school-0205">MIT News on Banerjee and others, Nature, 2025</a></li>
-<li>Crops and water: <a href="https://www.fao.org/3/X0490E/X0490E00.HTM">FAO paper 56</a></li>
-<li>The bank’s 7% a year on farm loans: <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13270&amp;Mode=0">Reserve Bank of India, 2025-26</a></li>
-<li>Letters: Baloo 2 and Baloo Tamma 2 by <a href="https://github.com/EkType/Baloo2">Ek Type</a>, Open Font License</li></ul>
-<details><summary>What was checked</summary>
-<p>All 42 coded ways of subtracting give exactly the wrong answers recorded for real pupils. About 35 rarer ways in the same record are not coded.</p>
-<p>The level finder was tried on imagined learners only. After 24 answers it lands within half a school year of them on average.</p>
-<p>The crop sum was held against real harvests from 1997 to 2017, for 41 pairs of crop and state. A score of 1 is perfect. Peanut in Gujarat scores 0.78, rice in Haryana −0.34. The middle score is 0.32, the same as rain alone.</p>
-<p>The Hindi and Kannada have not been read by a native speaker yet. These notes are in English only.</p></details></div>
-</div></div>
+<!--HOME-->
 <section id="stage" aria-label="A village waiting to be sewn. Press Enter to pull the thread." tabindex="0"><canvas id="cv"></canvas></section>
 <div id="tongues"></div>
+<button id="carry" class="button rani" data-touch hidden></button>
 <button id="go" class="button rani" data-touch hidden></button>
 
 <div id="play" hidden>
@@ -65,26 +37,17 @@
 <div id="end" hidden><p id="where"></p><p id="kind"></p><p id="real"></p><button id="keep" class="button rani" data-touch></button><button id="again" class="button" data-touch></button><button id="shut" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <main id="more">
-<section id="wrong" data-cloth="#A4243D"><h2 class="cut-out" data-t="wrongT" data-ink="#F2B71F"></h2>
-  <p class="line" data-t="wrongS"></p>
-  <div id="toy"><div id="ops" role="group" aria-label="Kind of sum"></div>
-    <div id="sum" class="cotton"><div class="col"><span id="ta"></span><span id="tb"></span><input id="tv" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" aria-label="Your wrong answer"></div></div>
-    <div id="tries"></div><p id="found" aria-live="polite"></p></div></section>
 <section id="rain" data-cloth="#F4EDDC"><h2 class="cut-out" data-t="pickT" data-ink="#22336B"></h2>
   <p class="line" data-t="pickS"></p>
   <div id="spots"><button class="round" id="before" data-touch aria-label="Place before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><select id="place" aria-label="Place"></select><button class="round" id="afterp" data-touch aria-label="Next place"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <canvas id="years" tabindex="0" role="slider" aria-label="Year"></canvas>
   <button id="sewyear" class="button rani" data-touch></button></section>
-<section id="pocket" data-cloth="#176A70"><h2 class="cut-out" data-t="pocketT" data-ink="#F2B71F"></h2>
-  <canvas id="phone"></canvas><p class="line" id="kb"></p><a id="file" class="button rani" data-touch href="village-quilt.html" download="village-quilt.html"></a></section>
 <section id="notes" data-cloth="#F2B71F">
-<p class="mid"><a class="button" href="#how" data-touch data-t="how"></a></p>
 <now-you-know><p id="n1"></p><p id="n2"></p><p id="n3"></p></now-you-know>
 </section>
 </main>
-<style>/*FONTS*/</style>
 <script>window.onerror=function(){if(!document.body.getAttribute("data-ready")){document.getElementById("load").style.display="none";document.getElementById("oops").hidden=false}};</script>
-<script>/*JS*/</script>
+<!--SCRIPT-->
 <!--SIGN-->
 </body>
 </html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{about}}">
+<meta name="theme-color" content="{{color}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{about}}">
+<meta property="og:image" content="https://amogh-code.github.io/offline-village-tutor/shots/card.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F2B71F'/%3E%3Cpath d='M5 21 Q11 9 17 17 T28 11' fill='none' stroke='%23DB1F78' stroke-width='4' stroke-linecap='round' stroke-dasharray='6 5'/%3E%3C/svg%3E">
+{{head}}<link rel="preload" href="fonts/Quilt.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="quilt.css?{{v}}">
+</head>
+<body class="site {{page}}" data-page="{{page}}" style="background-color:{{color}}">
+<header id="top"><a class="brand peg" data-c="name" href="./"><span>The Village Quilt</span></a><div id="tongues"></div></header>
+<nav id="line" aria-label="Pages"><canvas id="rope" aria-hidden="true"></canvas>{{nav}}<a class="peg go" data-c="go" href="play.html"><span data-t="start">Start</span></a></nav>
+<main>
+{{main}}
+</main>
+<a id="thumb" class="button rani off" href="play.html" data-touch data-t="start">Start</a>
+<script src="quilt.js?{{v}}"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

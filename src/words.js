@@ -4,9 +4,10 @@ export var VOICE = { en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN' };
 
 var W = {
   en: {
+    fresh: 'Start a new one', oneDone: 'This patch is yours.', wholeYear: 'Sew the whole year',
     pull: ['Pull', 'the thread.'], months: ['June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April', 'May'],
     choose: 'Choose one seed.', rice: 'Rice', millet: 'Millet', peanut: 'Peanut',
-    sew: 'Sew', unpick: 'Unpick', show: 'Show me', next: 'Next', back: 'Back to the quilt', go: 'Go on', say: 'Read it aloud', sound: 'Sound', erase: 'Rub out',
+    sew: 'Sew', unpick: 'Unpick', show: 'Show me', back: 'Back to the quilt', go: 'Go on', say: 'Read it aloud', sound: 'Sound', 
     sacks: 'sacks', baskets: 'baskets', finger: 'fingers', kg: 'kg', cm: 'cm', mm: 'mm', full: 'You sowed {crop}. Of 100 plants, {p} made grain.', owe: 'Borrow ₹{p} for a year. You pay back:',
     sow: '{r} rows, {c} seeds in each. How many seeds?', rain: '{m1} {a}, {m2} {b} {u}. How much rain together?', rain3: '{m1} {a}, {m2} {b}, {m3} {c} {u}. How much together?',
     fence: '{l} long, {w} wide. How much rope goes all around?', well: 'Water at {a}. Bucket at {b}. How much more rope?', well2: 'Water stands at −{a}. It rises {b}. Where is it now?',
@@ -14,11 +15,11 @@ var W = {
     loan: '₹{p} borrowed. ₹{k} extra on every {e}, each month. How much extra?', tree: 'Stick {a}, shadow {b}. Tree’s shadow {c}. How tall is the tree?', scale: 'What is in one sack?',
     level: '{m} rain in {u}, {k} years. Open the pipe. Where does it settle?', dance: 'Everyone calls {b} more. How many in ring {n}?', dance2: 'Everyone calls {b} more. How many in {n} rings together?',
     short: 'Not enough.', over: 'Too much.', fits: ['It fits.', 'Sewn.', 'Not a stitch off.', 'It holds.'], real: 'This rain was real.', keep: 'Keep the quilt', again: 'Another year', unpicked: 'unpicked', drought: 'A drought year.', flood: 'A very wet year.', usual: 'An ordinary year.',
-    wrongT: 'Get this wrong.', wrongS: 'Type any wrong answer. It finds how you got there.', wrongNo: 'That one is new. No method we know gives {v}.', wrongRight: 'That is right. Get it wrong.', wrongAgain: 'Another',
-    pickT: 'Pick a year of rain.', pickGo: 'Sew this year', pickS: 'Every blue stitch is rain that fell.', pocketT: 'Put the village in your pocket.', pocketS: 'One file, {kb} KB. No internet needed. Pass it on by Bluetooth or a memory card.', pocketB: 'Take the file', how: 'How it works', src: 'Where it comes from', lim: 'What it can’t do',
+    wrongS: 'Type any wrong answer. It finds how you got there.', wrongNo: 'That one is new. No method we know gives {v}.', wrongRight: 'That is right. Get it wrong.', wrongAgain: 'Another',
+    pickT: 'Pick a year of rain.', pickGo: 'Sew this year', pickS: 'Every blue stitch is rain that fell.', pocketT: 'Put the village in your pocket.', pocketS: 'One file, {kb} KB. No internet needed. Pass it on by Bluetooth or a memory card.', pocketB: 'Take the file', 
     lender: 'Moneylender', bank: 'Bank', year: 'after 12 months',
-    about: 'Learn everyday maths by sewing a village year.', take: 'A wrong answer is a clue. So we show how you got it, not just a red cross.', do3: ['Answer a village sum.', 'See your number happen.', 'Fix it. Sew the patch.'], get: 'You keep a quilt, sewn from a year of real rain.', facts: '12 patches, 24 sums. It saves as you go.', start: 'Start', skip: 'Skip', carry: 'Carry on from {m}', close: 'Close',
-    howIdea: 'Your number happens first. Then you find out why.', how1: 'It tries every wrong way it knows until one gives your number.', how2: '1,000 imagined learners pick your next sum. Each answer sends some of them home.', how3: 'The rain in the sums is the rain that fell.', how4: 'The crop you chose lives or dies on that rain.', howLim: 'What it cannot tell you', howLims: ['Nobody has tested whether it teaches. No child has used it in a trial.', 'It is not an exam. It cannot tell you how good you are at maths.', 'It names the commonest way to get your number. You may have gone another way.', 'The crop sum leaves out canals, soil and pests. It fails where farms are watered.'],
+    about: 'Learn everyday maths by sewing a village year.', take: 'A wrong answer is a clue. So we show how you got it, not just a red cross.', do3: ['Answer a village sum.', 'See your number happen.', 'Fix it. Sew the patch.'], get: 'You keep a quilt, sewn from a year of real rain.', start: 'Start', carry: 'Carry on from {m}', 
+    
     know: ['The rain is real. This page holds 4,162 full years of it.', 'In Delhi, 85 of 100 working children got a market sum right. Only 10 of 100 other children got one just as hard.', 'Tell a friend: a wrong answer is a clue. It shows the way you took.'],
     why: {
       flip: '{b} was bigger, so you took {t} away from it.', payback: 'You borrowed ten and never paid it back.', zero: 'You borrowed from 0. It had nothing to lend.', zerotake: '0 can’t give away {b}. It needs ten first.', stopped: 'You stopped before the last digit.', astray: 'The ten came from the wrong place.', flipany: 'In one place you took the top from the bottom.', takezero: 'Take away 0 and the digit stays.', samekeep: 'A digit take away itself is 0.', twice: 'You used one digit twice.', muddle: 'The borrowing went wrong.', writezero: 'It would not go, so you wrote 0.', added: 'You added.', tookaway: 'You took away.', multiplied: 'You multiplied.',
@@ -33,9 +34,10 @@ var W = {
     }
   },
   hi: {
+    fresh: 'नया शुरू करो', oneDone: 'यह टुकड़ा तुम्हारा।', wholeYear: 'पूरा साल सिलो',
     pull: ['धागा', 'खींचो।'], months: ['जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर', 'जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई'],
     choose: 'एक बीज चुनो।', rice: 'धान', millet: 'बाजरा', peanut: 'मूँगफली',
-    sew: 'सिलो', unpick: 'उधेड़ो', show: 'दिखाओ', next: 'आगे', back: 'गुदड़ी पर वापस', go: 'आगे बढ़ो', say: 'पढ़कर सुनाओ', sound: 'आवाज़', erase: 'मिटाओ',
+    sew: 'सिलो', unpick: 'उधेड़ो', show: 'दिखाओ', back: 'गुदड़ी पर वापस', go: 'आगे बढ़ो', say: 'पढ़कर सुनाओ', sound: 'आवाज़', 
     sacks: 'बोरी', baskets: 'टोकरी', finger: 'अंगुल', kg: 'किलो', cm: 'सेमी', mm: 'मिमी', full: 'तुमने {crop} बोया। 100 पौधों में से {p} में दाना आया।', owe: '₹{p} एक साल के लिए उधार। लौटाना होगा:',
     sow: '{r} कतारें, हर एक में {c} बीज। कुल कितने बीज?', rain: '{m1} {a}, {m2} {b} {u}। मिलाकर कितनी बारिश?', rain3: '{m1} {a}, {m2} {b}, {m3} {c} {u}। मिलाकर कितनी?',
     fence: 'लंबाई {l}, चौड़ाई {w}। चारों ओर कितनी रस्सी लगेगी?', well: 'पानी {a} पर, बाल्टी {b} पर। और कितनी रस्सी?', well2: 'पानी −{a} पर है। {b} ऊपर चढ़ा। अब कहाँ है?',
@@ -43,11 +45,11 @@ var W = {
     loan: '₹{p} उधार। हर {e} पर महीने का ₹{k} ब्याज। ब्याज कितना?', tree: 'डंडा {a}, छाया {b}। पेड़ की छाया {c}। पेड़ कितना ऊँचा?', scale: 'एक बोरी में कितना है?',
     level: '{k} साल की {m} की बारिश ({u})। पाइप खोलो। पानी कहाँ ठहरेगा?', dance: 'हर कोई {b} और को बुलाता है। घेरे {n} में कितने?', dance2: 'हर कोई {b} और को बुलाता है। {n} घेरों में कुल कितने?',
     short: 'कम पड़ गया।', over: 'ज़्यादा हो गया।', fits: ['ठीक बैठा।', 'सिल गया।', 'एक टाँका भी इधर-उधर नहीं।', 'पक्का सिला।'], real: 'यह बारिश सच में हुई थी।', keep: 'गुदड़ी रख लो', again: 'एक और साल', unpicked: 'उधेड़े', drought: 'सूखे का साल।', flood: 'बहुत बारिश वाला साल।', usual: 'एक आम साल।',
-    wrongT: 'इसे गलत करो।', wrongS: 'कोई भी गलत जवाब लिखो। यह बता देगा कि वह कैसे आया।', wrongNo: 'यह नया है। हमारे किसी तरीके से {v} नहीं आता।', wrongRight: 'यह तो सही है। गलत करो।', wrongAgain: 'दूसरा',
-    pickT: 'बारिश का एक साल चुनो।', pickGo: 'यह साल सिलो', pickS: 'हर नीला टाँका सच में गिरी बारिश है।', pocketT: 'गाँव को जेब में रख लो।', pocketS: 'एक फ़ाइल, {kb} KB। इंटरनेट नहीं चाहिए। ब्लूटूथ या मेमोरी कार्ड से आगे बढ़ाओ।', pocketB: 'फ़ाइल लो', how: 'यह कैसे चलता है', src: 'यह कहाँ से आया', lim: 'यह क्या नहीं कर सकता',
+    wrongS: 'कोई भी गलत जवाब लिखो। यह बता देगा कि वह कैसे आया।', wrongNo: 'यह नया है। हमारे किसी तरीके से {v} नहीं आता।', wrongRight: 'यह तो सही है। गलत करो।', wrongAgain: 'दूसरा',
+    pickT: 'बारिश का एक साल चुनो।', pickGo: 'यह साल सिलो', pickS: 'हर नीला टाँका सच में गिरी बारिश है।', pocketT: 'गाँव को जेब में रख लो।', pocketS: 'एक फ़ाइल, {kb} KB। इंटरनेट नहीं चाहिए। ब्लूटूथ या मेमोरी कार्ड से आगे बढ़ाओ।', pocketB: 'फ़ाइल लो', 
     lender: 'साहूकार', bank: 'बैंक', year: '12 महीने बाद',
-    about: 'गाँव का एक साल सिलो, रोज़ का गणित सीखो।', take: 'गलत जवाब एक सुराग है। हम लाल निशान नहीं, यह दिखाते हैं कि वह कैसे आया।', do3: ['गाँव का हिसाब करो।', 'देखो, तुम्हारा जवाब क्या करता है।', 'सुधारो और टुकड़ा सिलो।'], get: 'आख़िर में एक गुदड़ी मिलेगी, एक साल की असली बारिश से सिली हुई।', facts: '12 टुकड़े, 24 हिसाब। काम अपने आप सहेजा जाता है।', start: 'शुरू करो', skip: 'सीधे चलो', carry: '{m} से आगे बढ़ो', close: 'बंद करो',
-    howIdea: 'पहले तुम्हारा जवाब सच में होता है। फिर पता चलता है क्यों।', how1: 'यह हर जाना हुआ गलत तरीका आज़माता है, जब तक तुम्हारा जवाब न आ जाए।', how2: '1,000 काल्पनिक बच्चे तुम्हारा अगला हिसाब चुनते हैं। हर जवाब पर कुछ घर लौट जाते हैं।', how3: 'हिसाब की बारिश वही है जो सच में गिरी थी।', how4: 'तुम्हारी फ़सल उसी बारिश पर जीती या मरती है।', howLim: 'यह क्या नहीं बता सकता', howLims: ['किसी ने जाँचा नहीं कि इससे गणित आता है या नहीं। किसी बच्चे पर परीक्षण नहीं हुआ।', 'यह परीक्षा नहीं है। यह नहीं बता सकता कि तुम गणित में कैसे हो।', 'यह सबसे आम गलत तरीका बताता है। हो सकता है तुम किसी और रास्ते गए हो।', 'फ़सल के हिसाब में नहर, मिट्टी और कीड़े नहीं हैं। जहाँ सिंचाई है, वहाँ यह गलत निकलता है।'],
+    about: 'गाँव का एक साल सिलो, रोज़ का गणित सीखो।', take: 'गलत जवाब एक सुराग है। हम लाल निशान नहीं, यह दिखाते हैं कि वह कैसे आया।', do3: ['गाँव का हिसाब करो।', 'देखो, तुम्हारा जवाब क्या करता है।', 'सुधारो और टुकड़ा सिलो।'], get: 'आख़िर में एक गुदड़ी मिलेगी, एक साल की असली बारिश से सिली हुई।', start: 'शुरू करो', carry: '{m} से आगे बढ़ो', 
+    
     know: ['बारिश असली है। इस पन्ने में उसके 4,162 पूरे साल हैं।', 'दिल्ली में बाज़ार में काम करने वाले 100 में से 85 बच्चों ने बाज़ार का हिसाब सही किया। उतना ही कठिन हिसाब बाकी 100 में से सिर्फ़ 10 बच्चे कर पाए।', 'दोस्त को बताओ: गलत जवाब एक सुराग है। वह बताता है कि तुम किस रास्ते गए।'],
     why: {
       flip: '{b} बड़ा था, इसलिए तुमने उसमें से {t} घटाया।', payback: 'दस उधार लिया, पर लौटाया नहीं।', zero: '0 से उधार लिया। उसके पास देने को कुछ नहीं था।', zerotake: '0 में से {b} नहीं जाता। पहले दस चाहिए।', stopped: 'आख़िरी अंक से पहले रुक गए।', astray: 'दस गलत जगह से आया।', flipany: 'एक जगह तुमने ऊपर वाला अंक नीचे वाले में से घटाया।', takezero: '0 घटाने से अंक वही रहता है।', samekeep: 'अंक में से वही अंक घटाओ तो 0 बचता है।', twice: 'एक अंक दो बार घटाया।', muddle: 'उधार लेने में गड़बड़ हुई।', writezero: 'घटा नहीं, तो 0 लिख दिया।', added: 'तुमने जोड़ दिया।', tookaway: 'तुमने घटा दिया।', multiplied: 'तुमने गुणा कर दिया।',
@@ -62,9 +64,10 @@ var W = {
     }
   },
   kn: {
+    fresh: 'ಹೊಸದು ಶುರು ಮಾಡಿ', oneDone: 'ಈ ತುಂಡು ನಿಮ್ಮದು.', wholeYear: 'ಇಡೀ ವರ್ಷ ಹೊಲಿಯಿರಿ',
     pull: ['ದಾರ', 'ಎಳೆಯಿರಿ.'], months: ['ಜೂನ್', 'ಜುಲೈ', 'ಆಗಸ್ಟ್', 'ಸೆಪ್ಟೆಂಬರ್', 'ಅಕ್ಟೋಬರ್', 'ನವೆಂಬರ್', 'ಡಿಸೆಂಬರ್', 'ಜನವರಿ', 'ಫೆಬ್ರವರಿ', 'ಮಾರ್ಚ್', 'ಏಪ್ರಿಲ್', 'ಮೇ'],
     choose: 'ಒಂದು ಬೀಜ ಆರಿಸಿ.', rice: 'ಭತ್ತ', millet: 'ಸಜ್ಜೆ', peanut: 'ಕಡಲೆಕಾಯಿ',
-    sew: 'ಹೊಲಿಯಿರಿ', unpick: 'ಬಿಚ್ಚಿರಿ', show: 'ತೋರಿಸಿ', next: 'ಮುಂದೆ', back: 'ಕೌದಿಗೆ ಹಿಂತಿರುಗಿ', go: 'ಮುಂದುವರಿಯಿರಿ', say: 'ಓದಿ ಹೇಳಿ', sound: 'ಧ್ವನಿ', erase: 'ಅಳಿಸಿ',
+    sew: 'ಹೊಲಿಯಿರಿ', unpick: 'ಬಿಚ್ಚಿರಿ', show: 'ತೋರಿಸಿ', back: 'ಕೌದಿಗೆ ಹಿಂತಿರುಗಿ', go: 'ಮುಂದುವರಿಯಿರಿ', say: 'ಓದಿ ಹೇಳಿ', sound: 'ಧ್ವನಿ', 
     sacks: 'ಚೀಲ', baskets: 'ಬುಟ್ಟಿ', finger: 'ಬೆರಳು', kg: 'ಕೆಜಿ', cm: 'ಸೆಂಮೀ', mm: 'ಮಿಮೀ', full: '{crop} ಬಿತ್ತಿದಿರಿ. 100 ಗಿಡಗಳಲ್ಲಿ {p} ಕಾಳು ಕಟ್ಟಿದವು.', owe: '₹{p} ಒಂದು ವರ್ಷಕ್ಕೆ ಸಾಲ. ಹಿಂದಿರುಗಿಸಬೇಕಾದ್ದು:',
     sow: '{r} ಸಾಲು, ಪ್ರತಿ ಸಾಲಿನಲ್ಲಿ {c} ಬೀಜ. ಒಟ್ಟು ಎಷ್ಟು ಬೀಜ?', rain: '{m1} {a}, {m2} {b} {u}. ಒಟ್ಟು ಎಷ್ಟು ಮಳೆ?', rain3: '{m1} {a}, {m2} {b}, {m3} {c} {u}. ಒಟ್ಟು ಎಷ್ಟು?',
     fence: 'ಉದ್ದ {l}, ಅಗಲ {w}. ಸುತ್ತಲೂ ಎಷ್ಟು ಹಗ್ಗ ಬೇಕು?', well: 'ನೀರು {a} ರಲ್ಲಿ, ಬಕೆಟ್ {b} ರಲ್ಲಿ. ಇನ್ನೂ ಎಷ್ಟು ಹಗ್ಗ?', well2: 'ನೀರು −{a} ರಲ್ಲಿದೆ. {b} ಮೇಲೇರಿತು. ಈಗ ಎಲ್ಲಿದೆ?',
@@ -72,11 +75,11 @@ var W = {
     loan: '₹{p} ಸಾಲ. ಪ್ರತಿ {e} ಕ್ಕೆ ತಿಂಗಳಿಗೆ ₹{k} ಬಡ್ಡಿ. ಬಡ್ಡಿ ಎಷ್ಟು?', tree: 'ಕೋಲು {a}, ನೆರಳು {b}. ಮರದ ನೆರಳು {c}. ಮರ ಎಷ್ಟು ಎತ್ತರ?', scale: 'ಒಂದು ಚೀಲದಲ್ಲಿ ಎಷ್ಟಿದೆ?',
     level: '{k} ವರ್ಷಗಳ {m} ಮಳೆ ({u}). ಕೊಳವೆ ತೆರೆಯಿರಿ. ನೀರು ಎಲ್ಲಿ ನಿಲ್ಲುತ್ತದೆ?', dance: 'ಪ್ರತಿಯೊಬ್ಬರೂ ಇನ್ನೂ {b} ಜನರನ್ನು ಕರೆಯುತ್ತಾರೆ. ಸುತ್ತು {n} ರಲ್ಲಿ ಎಷ್ಟು?', dance2: 'ಪ್ರತಿಯೊಬ್ಬರೂ ಇನ್ನೂ {b} ಜನರನ್ನು ಕರೆಯುತ್ತಾರೆ. {n} ಸುತ್ತುಗಳಲ್ಲಿ ಒಟ್ಟು ಎಷ್ಟು?',
     short: 'ಕಡಿಮೆ ಆಯಿತು.', over: 'ಹೆಚ್ಚಾಯಿತು.', fits: ['ಸರಿಯಾಗಿ ಕೂತಿತು.', 'ಹೊಲಿದಾಯಿತು.', 'ಒಂದು ಹೊಲಿಗೆಯೂ ತಪ್ಪಿಲ್ಲ.', 'ಗಟ್ಟಿಯಾಗಿದೆ.'], real: 'ಈ ಮಳೆ ನಿಜವಾಗಿ ಬಂದಿತ್ತು.', keep: 'ಕೌದಿ ಉಳಿಸಿಕೊಳ್ಳಿ', again: 'ಇನ್ನೊಂದು ವರ್ಷ', unpicked: 'ಬಿಚ್ಚಿದ್ದು', drought: 'ಬರಗಾಲದ ವರ್ಷ.', flood: 'ತುಂಬಾ ಮಳೆಯ ವರ್ಷ.', usual: 'ಸಾಮಾನ್ಯ ವರ್ಷ.',
-    wrongT: 'ಇದನ್ನು ತಪ್ಪು ಮಾಡಿ.', wrongS: 'ಯಾವುದಾದರೂ ತಪ್ಪು ಉತ್ತರ ಬರೆಯಿರಿ. ಅದು ಹೇಗೆ ಬಂತೆಂದು ಹೇಳುತ್ತದೆ.', wrongNo: 'ಇದು ಹೊಸದು. ನಮಗೆ ಗೊತ್ತಿರುವ ಯಾವ ವಿಧಾನವೂ {v} ಕೊಡುವುದಿಲ್ಲ.', wrongRight: 'ಅದು ಸರಿ. ತಪ್ಪು ಮಾಡಿ.', wrongAgain: 'ಇನ್ನೊಂದು',
-    pickT: 'ಮಳೆಯ ಒಂದು ವರ್ಷ ಆರಿಸಿ.', pickGo: 'ಈ ವರ್ಷ ಹೊಲಿಯಿರಿ', pickS: 'ಪ್ರತಿ ನೀಲಿ ಹೊಲಿಗೆಯೂ ನಿಜವಾಗಿ ಬಿದ್ದ ಮಳೆ.', pocketT: 'ಹಳ್ಳಿಯನ್ನು ಜೇಬಿಗೆ ಹಾಕಿಕೊಳ್ಳಿ.', pocketS: 'ಒಂದೇ ಫೈಲ್, {kb} KB. ಇಂಟರ್ನೆಟ್ ಬೇಡ. ಬ್ಲೂಟೂತ್ ಅಥವಾ ಮೆಮೊರಿ ಕಾರ್ಡ್ ಮೂಲಕ ಹಂಚಿ.', pocketB: 'ಫೈಲ್ ತೆಗೆದುಕೊಳ್ಳಿ', how: 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ', src: 'ಇದು ಎಲ್ಲಿಂದ ಬಂತು', lim: 'ಇದು ಏನು ಮಾಡಲಾರದು',
+    wrongS: 'ಯಾವುದಾದರೂ ತಪ್ಪು ಉತ್ತರ ಬರೆಯಿರಿ. ಅದು ಹೇಗೆ ಬಂತೆಂದು ಹೇಳುತ್ತದೆ.', wrongNo: 'ಇದು ಹೊಸದು. ನಮಗೆ ಗೊತ್ತಿರುವ ಯಾವ ವಿಧಾನವೂ {v} ಕೊಡುವುದಿಲ್ಲ.', wrongRight: 'ಅದು ಸರಿ. ತಪ್ಪು ಮಾಡಿ.', wrongAgain: 'ಇನ್ನೊಂದು',
+    pickT: 'ಮಳೆಯ ಒಂದು ವರ್ಷ ಆರಿಸಿ.', pickGo: 'ಈ ವರ್ಷ ಹೊಲಿಯಿರಿ', pickS: 'ಪ್ರತಿ ನೀಲಿ ಹೊಲಿಗೆಯೂ ನಿಜವಾಗಿ ಬಿದ್ದ ಮಳೆ.', pocketT: 'ಹಳ್ಳಿಯನ್ನು ಜೇಬಿಗೆ ಹಾಕಿಕೊಳ್ಳಿ.', pocketS: 'ಒಂದೇ ಫೈಲ್, {kb} KB. ಇಂಟರ್ನೆಟ್ ಬೇಡ. ಬ್ಲೂಟೂತ್ ಅಥವಾ ಮೆಮೊರಿ ಕಾರ್ಡ್ ಮೂಲಕ ಹಂಚಿ.', pocketB: 'ಫೈಲ್ ತೆಗೆದುಕೊಳ್ಳಿ', 
     lender: 'ಲೇವಾದೇವಿಗಾರ', bank: 'ಬ್ಯಾಂಕ್', year: '12 ತಿಂಗಳ ನಂತರ',
-    about: 'ಹಳ್ಳಿಯ ಒಂದು ವರ್ಷ ಹೊಲಿಯುತ್ತಾ ದಿನನಿತ್ಯದ ಲೆಕ್ಕ ಕಲಿಯಿರಿ.', take: 'ತಪ್ಪು ಉತ್ತರ ಒಂದು ಸುಳಿವು. ಕೆಂಪು ಗುರುತಲ್ಲ, ಅದು ಹೇಗೆ ಬಂತೆಂದು ತೋರಿಸುತ್ತೇವೆ.', do3: ['ಹಳ್ಳಿಯ ಲೆಕ್ಕ ಮಾಡಿ.', 'ನಿಮ್ಮ ಉತ್ತರ ಏನು ಮಾಡುತ್ತದೆ ನೋಡಿ.', 'ಸರಿಪಡಿಸಿ, ತುಂಡನ್ನು ಹೊಲಿಯಿರಿ.'], get: 'ಕೊನೆಗೆ ಒಂದು ಕೌದಿ ನಿಮ್ಮದು, ಒಂದು ವರ್ಷದ ನಿಜವಾದ ಮಳೆಯಿಂದ ಹೊಲಿದದ್ದು.', facts: '12 ತುಂಡು, 24 ಲೆಕ್ಕ. ತಾನಾಗಿಯೇ ಉಳಿಯುತ್ತದೆ.', start: 'ಶುರು ಮಾಡಿ', skip: 'ನೇರವಾಗಿ ಹೋಗಿ', carry: '{m} ನಿಂದ ಮುಂದುವರಿಯಿರಿ', close: 'ಮುಚ್ಚಿರಿ',
-    howIdea: 'ಮೊದಲು ನಿಮ್ಮ ಉತ್ತರ ನಡೆದು ತೋರಿಸುತ್ತದೆ. ಆಮೇಲೆ ಏಕೆ ಎಂದು ತಿಳಿಯುತ್ತದೆ.', how1: 'ನಿಮ್ಮ ಉತ್ತರ ಬರುವವರೆಗೆ ಗೊತ್ತಿರುವ ಎಲ್ಲ ತಪ್ಪು ವಿಧಾನಗಳನ್ನೂ ಪ್ರಯತ್ನಿಸುತ್ತದೆ.', how2: '1,000 ಕಾಲ್ಪನಿಕ ಮಕ್ಕಳು ಮುಂದಿನ ಲೆಕ್ಕ ಆರಿಸುತ್ತಾರೆ. ಪ್ರತಿ ಉತ್ತರಕ್ಕೂ ಕೆಲವರು ಮನೆಗೆ ಹೋಗುತ್ತಾರೆ.', how3: 'ಲೆಕ್ಕದಲ್ಲಿರುವ ಮಳೆ ನಿಜವಾಗಿ ಬಿದ್ದ ಮಳೆ.', how4: 'ನೀವು ಆರಿಸಿದ ಬೆಳೆ ಆ ಮಳೆಯ ಮೇಲೆ ಬದುಕುತ್ತದೆ ಅಥವಾ ಒಣಗುತ್ತದೆ.', howLim: 'ಇದು ಏನು ಹೇಳಲಾರದು', howLims: ['ಇದರಿಂದ ಲೆಕ್ಕ ಬರುತ್ತದೆಯೇ ಎಂದು ಯಾರೂ ಪರೀಕ್ಷಿಸಿಲ್ಲ. ಯಾವ ಮಗುವಿನ ಮೇಲೂ ಪ್ರಯೋಗ ನಡೆದಿಲ್ಲ.', 'ಇದು ಪರೀಕ್ಷೆ ಅಲ್ಲ. ನೀವು ಲೆಕ್ಕದಲ್ಲಿ ಎಷ್ಟು ಚೆನ್ನಾಗಿದ್ದೀರಿ ಎಂದು ಹೇಳಲಾರದು.', 'ಇದು ಅತಿ ಸಾಮಾನ್ಯ ತಪ್ಪು ದಾರಿ ಹೇಳುತ್ತದೆ. ನೀವು ಬೇರೆ ದಾರಿ ಹೋಗಿರಬಹುದು.', 'ಬೆಳೆಯ ಲೆಕ್ಕದಲ್ಲಿ ಕಾಲುವೆ, ಮಣ್ಣು, ಕೀಟ ಇಲ್ಲ. ನೀರಾವರಿ ಇರುವಲ್ಲಿ ಇದು ತಪ್ಪುತ್ತದೆ.'],
+    about: 'ಹಳ್ಳಿಯ ಒಂದು ವರ್ಷ ಹೊಲಿಯುತ್ತಾ ದಿನನಿತ್ಯದ ಲೆಕ್ಕ ಕಲಿಯಿರಿ.', take: 'ತಪ್ಪು ಉತ್ತರ ಒಂದು ಸುಳಿವು. ಕೆಂಪು ಗುರುತಲ್ಲ, ಅದು ಹೇಗೆ ಬಂತೆಂದು ತೋರಿಸುತ್ತೇವೆ.', do3: ['ಹಳ್ಳಿಯ ಲೆಕ್ಕ ಮಾಡಿ.', 'ನಿಮ್ಮ ಉತ್ತರ ಏನು ಮಾಡುತ್ತದೆ ನೋಡಿ.', 'ಸರಿಪಡಿಸಿ, ತುಂಡನ್ನು ಹೊಲಿಯಿರಿ.'], get: 'ಕೊನೆಗೆ ಒಂದು ಕೌದಿ ನಿಮ್ಮದು, ಒಂದು ವರ್ಷದ ನಿಜವಾದ ಮಳೆಯಿಂದ ಹೊಲಿದದ್ದು.', start: 'ಶುರು ಮಾಡಿ', carry: '{m} ನಿಂದ ಮುಂದುವರಿಯಿರಿ', 
+    
     know: ['ಮಳೆ ನಿಜವಾದದ್ದು. ಈ ಪುಟದಲ್ಲಿ ಅದರ 4,162 ಪೂರ್ಣ ವರ್ಷಗಳಿವೆ.', 'ದೆಹಲಿಯಲ್ಲಿ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಕೆಲಸ ಮಾಡುವ 100 ಮಕ್ಕಳಲ್ಲಿ 85 ಮಕ್ಕಳು ವ್ಯಾಪಾರದ ಲೆಕ್ಕ ಸರಿಯಾಗಿ ಮಾಡಿದರು. ಅಷ್ಟೇ ಕಷ್ಟದ ಲೆಕ್ಕವನ್ನು ಉಳಿದ 100 ರಲ್ಲಿ 10 ಮಕ್ಕಳು ಮಾತ್ರ ಮಾಡಿದರು.', 'ಗೆಳೆಯರಿಗೆ ಹೇಳಿ: ತಪ್ಪು ಉತ್ತರ ಒಂದು ಸುಳಿವು. ನೀವು ಹೋದ ದಾರಿಯನ್ನು ಅದು ತೋರಿಸುತ್ತದೆ.'],
     why: {
       flip: '{b} ದೊಡ್ಡದಿತ್ತು, ಅದಕ್ಕೆ ಅದರಿಂದ {t} ಕಳೆದಿರಿ.', payback: 'ಹತ್ತು ಸಾಲ ಪಡೆದು ಹಿಂದಿರುಗಿಸಲಿಲ್ಲ.', zero: '0 ಯಿಂದ ಸಾಲ ಪಡೆದಿರಿ. ಅದರ ಬಳಿ ಕೊಡಲು ಏನೂ ಇರಲಿಲ್ಲ.', zerotake: '0 ಯಿಂದ {b} ಕಳೆಯಲಾಗದು. ಮೊದಲು ಹತ್ತು ಬೇಕು.', stopped: 'ಕೊನೆಯ ಅಂಕಿಗೆ ಮೊದಲೇ ನಿಲ್ಲಿಸಿದಿರಿ.', astray: 'ಹತ್ತು ತಪ್ಪು ಸ್ಥಳದಿಂದ ಬಂತು.', flipany: 'ಒಂದು ಕಡೆ ಮೇಲಿನ ಅಂಕಿಯನ್ನು ಕೆಳಗಿನದರಿಂದ ಕಳೆದಿರಿ.', takezero: '0 ಕಳೆದರೆ ಅಂಕಿ ಹಾಗೆಯೇ ಉಳಿಯುತ್ತದೆ.', samekeep: 'ಅಂಕಿಯಿಂದ ಅದೇ ಅಂಕಿ ಕಳೆದರೆ 0.', twice: 'ಒಂದು ಅಂಕಿಯನ್ನು ಎರಡು ಬಾರಿ ಕಳೆದಿರಿ.', muddle: 'ಸಾಲ ತೆಗೆದುಕೊಳ್ಳುವಲ್ಲಿ ತಪ್ಪಾಯಿತು.', writezero: 'ಕಳೆಯಲಾಗಲಿಲ್ಲ, ಅದಕ್ಕೆ 0 ಬರೆದಿರಿ.', added: 'ನೀವು ಕೂಡಿದಿರಿ.', tookaway: 'ನೀವು ಕಳೆದಿರಿ.', multiplied: 'ನೀವು ಗುಣಿಸಿದಿರಿ.',
@@ -93,6 +96,7 @@ var W = {
 };
 
 var now = 'en';
+export function extend(more) { for (var l in more) for (var k in more[l]) W[l][k] = more[l][k]; }
 export function setLang(l) { if (W[l]) now = l; return now; }
 export function lang() { return now; }
 export function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : ''; }); }

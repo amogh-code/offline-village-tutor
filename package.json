@@ -4,7 +4,8 @@
   "description": "A village year sewn in cloth, where the maths you need is the maths you learn",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "pages": "node test/pages.mjs && node test/toys.mjs"
   },
   "author": "Amogh Sai Krishnan",
   "license": "MIT",

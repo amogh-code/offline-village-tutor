@@ -2,19 +2,19 @@
 
 Learn everyday maths by sewing a village year.
 
-**[Pull the thread](https://amogh-code.github.io/offline-village-tutor/)**
+**[See it](https://amogh-code.github.io/offline-village-tutor/)** · **[Start sewing](https://amogh-code.github.io/offline-village-tutor/play.html)** · [Product](https://amogh-code.github.io/offline-village-tutor/product.html) · [About](https://amogh-code.github.io/offline-village-tutor/about.html) · [How it's made](https://amogh-code.github.io/offline-village-tutor/made.html)
 
-![A village sewn in cloth](shots/card.jpg)
+![Fifteen paces of rope do not go round the field, and the goat walks out](shots/home.jpg)
 
 Twelve patches, one for each month: sowing, rain, a fence, a well, sharing grain, the bazaar, rotis, a loan, a tree's shadow, a scale, a tank, a dance. Each holds two sums. You sew a patch by getting them right, and you keep the quilt.
 
 | Your number happens | It finds how you got there |
 |---|---|
-| ![A fence that is too short lets the goat out](shots/gap.jpg) | ![A wrong subtraction and the slip behind it](shots/reader.jpg) |
+| ![A fence that is too short lets the goat out](shots/happen-l.webp) | ![A red cross peeled off a sum, with the slip under it](shots/peel.jpg) |
 
 ## How it works
 
-- **Your number happens first.** Nine paces of thread do not go round the field, and the goat walks out.
+- **Your number happens first.** Fifteen paces of rope do not go round the field, and the goat walks out.
 - **A wrong answer is a clue.** Every known wrong way of working is a small program. They all run, and the one that lands on exactly your number names the slip. The 42 ways of subtracting come from 1,147 real pupils (VanLehn, 1985).
 - **The next sum fits you.** A thousand imagined learners, spread the way ASER 2024 found rural children to be, vote on it. Each answer sends some of them home.
 - **The rain is real.** 36 parts of India, 1901 to 2017, 4,162 full years. Your crop lives or dies on it.
@@ -34,11 +34,14 @@ English, Hindi and Kannada. No accounts, no tracking, and no language model: onl
 
 ```
 npm install
-npm run build     # index.html, village-quilt.html and sw.js, from src/
+npm run build     # the five pages, village-quilt.html and sw.js, from src/
 npm test          # the sums, the mistakes, the rain and the words
 npx http-server -p 8123 .
-node tools/play.mjs http://localhost:8123/index.html phone hi   # plays a whole year in Chrome
+node test/pages.mjs                                             # every page at six screen sizes
+node test/toys.mjs                                              # every toy by mouse, touch and keyboard
+node tools/play.mjs http://localhost:8123/play.html phone hi    # plays a whole year in Chrome
 node tools/fit.mjs                                              # every patch on twelve screen sizes
+node tools/pictures.mjs                                         # takes the screenshots again
 ```
 
 ## Sources

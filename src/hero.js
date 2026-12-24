@@ -14,7 +14,7 @@ function cloud() { return sprite('cloud', 250, 130, 125, 80, function (x, k) { p
 
 // The same picture as a chalk outline: the cloth that is still to come.
 var chalks = {};
-function chalk(s) {
+export function chalk(s) {
   var id = s.c.width + 'x' + s.c.height + '|' + s.id; if (chalks[id]) return chalks[id];
   var w = s.c.width, h = s.c.height, t = Math.max(1.4, 2.6 * V.K), c = canvas(w, h), x = c.getContext('2d'), i;
   for (i = 0; i < 12; i++) x.drawImage(s.c, Math.cos(i * .5236) * t, Math.sin(i * .5236) * t);
