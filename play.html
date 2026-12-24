@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Village Quilt</title>
+<meta name="description" content="Pull the thread and sew a village year. Twelve patches of real village maths, on real rain, for any phone, with no internet.">
+<meta name="theme-color" content="#F2B71F">
+<meta property="og:title" content="The Village Quilt">
+<meta property="og:description" content="Pull the thread. A village year of maths, sewn on real rain. Works on any phone, with no internet.">
+<meta property="og:image" content="https://amogh-code.github.io/offline-village-tutor/shots/card.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F2B71F'/%3E%3Cpath d='M5 21 Q11 9 17 17 T28 11' fill='none' stroke='%23DB1F78' stroke-width='4' stroke-linecap='round' stroke-dasharray='6 5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="quilt.css?bbd96ae525">
+</head>
+<body data-page="play">
+<div id="load"><p>The Village Quilt</p><i></i></div>
+<noscript><p class="oops">This quilt needs JavaScript. Please turn it on, then open the page again.</p></noscript>
+<p class="oops" id="oops" hidden>This browser is too old to sew with. Try the page in Chrome or Firefox.</p>
+<a id="home" href="./">The Village Quilt</a>
+<section id="stage" aria-label="A village waiting to be sewn. Press Enter to pull the thread." tabindex="0"><canvas id="cv"></canvas></section>
+<div id="tongues"></div>
+<button id="carry" class="button rani" data-touch hidden></button>
+<button id="go" class="button rani" data-touch hidden></button>
+
+<div id="play" hidden>
+  <div id="bar"><span id="when"></span><span id="dots" role="img"></span><span id="tools">
+    <button id="say" class="round" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/></svg></button>
+    <button id="hush" class="round"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/><path class="cut" d="M3 3l18 18"/></svg></button>
+    <button id="out" class="round"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <div id="panel">
+    <div id="ask"><p id="q" aria-live="polite"></p><div id="ans" aria-live="polite"></div><p id="hint" aria-hidden="true"><kbd>0</kbd>–<kbd>9</kbd> <kbd>↵</kbd></p><button id="sewit" class="button rani" data-touch></button></div>
+    <div id="pick" hidden><p class="say"></p><button class="button" data-touch></button><button class="button" data-touch></button><button class="button" data-touch></button></div>
+    <div id="keys"></div>
+    <div id="slip" hidden><div id="note" aria-live="polite"></div><button id="next" class="button rani" data-touch></button></div>
+  </div>
+</div>
+<div id="end" hidden><p id="where"></p><p id="kind"></p><p id="real"></p><button id="keep" class="button rani" data-touch></button><button id="again" class="button" data-touch></button><button id="shut" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+<main id="more">
+<section id="rain" data-cloth="#F4EDDC"><h2 class="cut-out" data-t="pickT" data-ink="#22336B">Pick a year of rain.</h2>
+  <p class="line" data-t="pickS">Every blue stitch is rain that fell.</p>
+  <div id="spots"><button class="round" id="before" data-touch aria-label="Place before"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><select id="place" aria-label="Place"></select><button class="round" id="afterp" data-touch aria-label="Next place"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <canvas id="years" tabindex="0" role="slider" aria-label="Year"></canvas>
+  <button id="sewyear" class="button rani" data-touch></button></section>
+<section id="notes" data-cloth="#F2B71F">
+<now-you-know><p id="n1"></p><p id="n2"></p><p id="n3"></p></now-you-know>
+</section>
+</main>
+<script>window.onerror=function(){if(!document.body.getAttribute("data-ready")){document.getElementById("load").style.display="none";document.getElementById("oops").hidden=false}};</script>
+<script src="quilt.js?bbd96ae525"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>

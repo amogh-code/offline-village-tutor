@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How The Village Quilt is made</title>
+<meta name="description" content="Unpick a patch stroke by stroke, try 42 wrong ways of subtracting at once, watch 1,000 imagined learners, and touch 4,162 years of real rain.">
+<meta name="theme-color" content="#F4EDDC">
+<meta property="og:title" content="How The Village Quilt is made">
+<meta property="og:description" content="Unpick a patch stroke by stroke, try 42 wrong ways of subtracting at once, watch 1,000 imagined learners, and touch 4,162 years of real rain.">
+<meta property="og:image" content="https://amogh-code.github.io/offline-village-tutor/shots/card.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F2B71F'/%3E%3Cpath d='M5 21 Q11 9 17 17 T28 11' fill='none' stroke='%23DB1F78' stroke-width='4' stroke-linecap='round' stroke-dasharray='6 5'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Quilt.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="quilt.css?bbd96ae525">
+</head>
+<body class="site made" data-page="made" style="background-color:#F4EDDC">
+<header id="top"><a class="brand peg" data-c="name" href="./"><span>The Village Quilt</span></a><div id="tongues"></div></header>
+<nav id="line" aria-label="Pages"><canvas id="rope" aria-hidden="true"></canvas><a class="peg" data-c="home" href="./"><span data-t="nav.0">Home</span></a><a class="peg" data-c="product" href="product.html"><span data-t="nav.1">Product</span></a><a class="peg" data-c="about" href="about.html"><span data-t="nav.2">About</span></a><a class="peg" data-c="made" href="made.html" aria-current="page"><span data-t="nav.3">How it’s made</span></a><a class="peg go" data-c="go" href="play.html"><span data-t="start">Start</span></a></nav>
+<main>
+<section id="undo" data-cloth="#F4EDDC"><div class="wrap split">
+  <div class="say"><h1 class="cut-out" data-ink="#A4243D,#22336B" data-size="46,5.6,11,.056">Every stitch is drawn by code.</h1>
+    <p class="line" id="undoline">Pull the needle to unpick it.</p>
+    <div class="pull"><canvas id="pullthread"></canvas><input type="range" id="pull" min="0" max="100" value="100" aria-label="How much of the patch is drawn"></div>
+    <dl class="nums"><div><dt id="nshape">0</dt><dd>shapes drawn</dd></div><div><dt id="nms">0</dt><dd>ms, on your screen</dd></div><div><dt>16.7</dt><dd>ms, to stay smooth</dd></div></dl></div>
+  <div class="live"><div class="frame"><canvas id="undone" data-busy role="img" aria-label="A patch of dancers, drawn stroke by stroke"></canvas></div></div>
+</div></section>
+<section id="trip" data-cloth="#F2B71F"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#22336B" data-size="42,4.6,9">Where a wrong answer goes.</h2>
+  <ol id="stops"><li><canvas></canvas><b>You sew 15.</b></li><li><canvas></canvas><b>The field shows it.</b></li><li><canvas></canvas><b>Every known slip is tried.</b></li><li><canvas></canvas><b>The learners who would miss it stay.</b></li><li><canvas></canvas><b>They pick your next sum.</b></li></ol>
+</div></section>
+<section id="fortytwo" data-cloth="#A4243D"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#F2B71F" data-size="42,4.6,9">42 wrong ways, all at once.</h2>
+  <p class="line">Each scrap is one slip real pupils made. Touch one.</p>
+  <div id="pickssum" role="group" aria-label="Sum"></div>
+  <p id="bugsay" class="line big" aria-live="polite"></p><div id="bugs"></div>
+</div></section>
+<section id="thousand" data-cloth="#331631"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#F2B71F" data-size="42,4.6,9">1,000 learners we made up.</h2>
+  <p class="line">Your answer sends some home. The rest pick your next sum.</p>
+  <canvas id="swarm" role="img" aria-label="A thousand dots, easy sums on the left and hard sums on the right"></canvas>
+  <p id="asksum" aria-live="polite"></p>
+  <div id="answers"><button class="button" data-touch id="gotit">Got it right</button><button class="button" data-touch id="missed">Got it wrong</button><button class="button rani" data-touch id="playall">Watch one child do 24</button></div>
+</div></section>
+<section id="sky" data-cloth="#F4EDDC"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#22336B" data-size="42,4.6,9">4,162 years of real rain.</h2>
+  <p class="line">36 places down, 1901 to 2017 across. Touch one.</p>
+  <p id="skysay" aria-live="polite"></p><canvas id="skycloth" tabindex="0" role="application" aria-label="Rain in 36 places, 1901 to 2017. Use the arrow keys."></canvas>
+  <p class="key2"><i style="background:#8F4A1C"></i>half <i style="background:#D9CDB6"></i>the usual rain <i style="background:#22408F"></i>one and a half</p>
+  <a id="skygo" class="button" data-touch href="play.html">Sew this year</a>
+</div></section>
+<section id="checks" data-cloth="#176A70"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#F2B71F" data-size="42,4.6,9">Checked against the record.</h2>
+  <div class="proof"><div><h3>Slips of real pupils</h3><p class="huge" id="match">42 of 42</p><p id="matchsay">land on the answer that was written down.</p></div>
+  <div><h3>Finding your level</h3><div class="bars"><p><i style="width:100%"></i><b>1.76</b> years off, before you answer</p><p><i style="width:26%" class="ok"></i><b>0.46</b> years off, after 24 answers</p></div><p>Tried on imagined learners only.</p></div>
+  <div><h3>Our crop sum and real harvests</h3><canvas id="crops" role="img" aria-label="Scores from no match, 0, to perfect, 1. Rice in Haryana scores minus 0.34, the middle score is 0.32, peanut in Gujarat 0.78."></canvas><p>The middle score is no better than rain alone. This one we did not win.</p></div></div>
+</div></section>
+<section id="cost" data-cloth="#F2B71F"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#A4243D" data-size="42,4.6,9">What we chose. What it cost.</h2>
+  <p class="line">Turn a scrap over.</p>
+  <div id="turns"></div>
+</div></section>
+<section id="weigh" data-cloth="#22336B"><div class="wrap mid0">
+  <h2 class="cut-out mid" data-ink="#F2B71F" data-size="42,4.6,9">What the village weighs.</h2>
+  <p class="line">The one-file copy holds all of this in <b id="kbs"></b> KB. No pictures, no libraries.</p>
+  <div id="strips"></div>
+</div></section>
+<section id="sources" data-cloth="#F4EDDC"><div class="wrap narrow">
+  <h2 class="cut-out mid" data-ink="#22336B" data-size="42,4,9">Where it comes from.</h2>
+  <details><summary>The rain, the slips, the learners</summary><ul>
+<li>Rain, 36 parts of India, 1901 to 2017: <a href="https://data.gov.in/resource/sub-divisional-monthly-rainfall-1901-2017">data.gov.in</a>, 4,162 full years</li>
+<li>42 wrong ways of subtracting, from 1,147 real pupils: <a href="https://apps.dtic.mil/sti/pdfs/ADA169361.pdf">VanLehn, Arithmetic Procedures Are Induced from Examples, 1985</a></li>
+<li>What rural children can do: <a href="https://asercentre.org/wp-content/uploads/2022/12/India.pdf">ASER 2024, Table 7</a></li>
+<li>Market sums and school sums: <a href="https://news.mit.edu/2025/study-shows-kids-use-different-math-skills-work-vs-school-0205">MIT News on Banerjee and others, Nature, 2025</a></li>
+<li>Crops and water: <a href="https://www.fao.org/3/X0490E/X0490E00.HTM">FAO paper 56</a></li>
+<li>The bank’s 7% a year on farm loans: <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13270&amp;Mode=0">Reserve Bank of India, 2025-26</a></li></ul></details>
+  <details><summary>How each check was done</summary>
+<p>Each of the 42 coded slips was run on the sum printed beside it in VanLehn’s list. All 42 give the pupil’s own wrong answer. About 35 rarer slips in that list are not coded.</p>
+<p>The level finder met imagined learners whose level we knew. After 24 answers its guess was 0.46 school years off on average. A guess with no answers was 1.76 off. No real learner has been measured.</p>
+<p>The crop sum was held against real harvests from 1997 to 2017, for 41 pairs of crop and state. A score of 1 is perfect. Peanut in Gujarat scores 0.78, rice in Haryana −0.34. The middle score is 0.32, the same as rain alone.</p></details>
+  <details><summary>What it is built with</summary><ul>
+<li>Plain JavaScript and Canvas. No library runs in the page.</li><li>esbuild, TypeScript and terser turn the code into the older JavaScript that a 2017 phone understands.</li><li>A service worker keeps the site on the phone after the first visit.</li><li>Web Audio makes each pluck and drum on the spot.</li><li>Playwright plays whole years by touch and by keyboard to catch what breaks.</li>
+<li>Letters: Baloo 2 and Baloo Tamma 2 by <a href="https://github.com/EkType/Baloo2">Ek Type</a>, Open Font License.</li><li><a href="https://github.com/amogh-code/offline-village-tutor">All the code</a>, free to use.</li></ul></details>
+  <p class="mid"><a class="button rani begin" href="play.html" data-touch data-t="start">Start</a></p>
+</div></section>
+
+</main>
+<a id="thumb" class="button rani off" href="play.html" data-touch data-t="start">Start</a>
+<script src="quilt.js?bbd96ae525"></script>
+<script src="https://amogh-code.github.io/signature.js" defer></script>
+</body>
+</html>
